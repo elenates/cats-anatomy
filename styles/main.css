@@ -759,5 +759,8 @@ a.menu-card:active {
 /* Christmas patient (#118) */
 .vet-vanoce { background: #eef6ee; border-color: #3f8a4b; }
 .vet-vanoce:hover, .vet-vanoce:focus-visible { background: #dcefdc; }
+/* New Year guest (#118) */
+.vet-silvestr { background: #e8ecf8; border-color: #2f4a8a; }
+.vet-silvestr:hover, .vet-silvestr:focus-visible { background: #d6ddf3; }
 .vet-stromecek { position: absolute; left: 2%; bottom: 6%; width: 11%; z-index: 1; pointer-events: none; }
 .vet-konec { font-weight: 700; }

@@ -625,3 +625,49 @@ VANOCE = dict(
     sources="VCA-LFB (string, yarn and tinsel; bunching; X-ray; surgery; fluids and pain medication); CB-FB (about half of linear foreign bodies anchored under the tongue; ultrasound shows plication and sometimes the item as a bright line); VCA-LFB-US (ultrasound may be better than X-rays for a linear foreign body); MSD-GI-OBSTRUCTION (surgery for suspected linear foreign bodies involving the intestine)",
     flags="Vet view (Lenka, 2026-11-29): a credible picture for tinsel; surgery is right once the gut is plicated, no endoscope in the game; pain relief required, fluids optional; a normal kidney blood test does not rule out early lily poisoning, so the lily answer uses contact and the fitting signs instead; never suggest pulling a visible string.",
 )
+
+
+# New Year guest (#118, Lenka 2026-11-25/29): shown only on 31 December and 1 January (or the test address ?datum=).
+# A cat frightened by fireworks, no illness card: one question „Co Silvestr potřebuje?“ like Rádža.
+# Texts proofread by Lenka with the vet's view (2026-11-29). Photo: Lenka's pick A; sound: Lenka's pick C.
+SILVESTR = dict(
+    id="silvestr", jmeno="Silvestr", kocka="Silvestr, kocour, 4 roky", foto="pacienti/silvestr",
+    dlazdice="Silvestr!",
+    dny=[(12, 31), (1, 1)],
+    pribeh="Loni na Silvestra Silvestr utekl otevřeným oknem, když začal ohňostroj. Vrátil se až po dvou dnech. Dnes už od odpoledne sedí schovaný za pračkou, třese se a nechce jíst. Sousedé radí: ‚Vezměte ho na balkon, ať si na ohňostroj zvykne.‘",
+    nalezy={"stetoskop": "Srdce mu rychle buší.",
+            "lupa": "Zornice má rozšířené. Jinak se při vyšetření neukazuje žádný zdravotní problém."},
+    otazka="Co Silvestr potřebuje?",
+    potrebuje=dict(text="Klidné místo doma, kde se může schovat, zavřená okna a dvířka pro kočku a čip, kdyby přece jen utekl.",
+                   proc="Doma v bezpečné skrýši se Silvestr bojí méně. Zavřená okna a dvířka mu nedovolí utéct. Čip pomůže, aby ho poznali a vrátili domů, kdyby se přece jen ztratil."),
+    spatne=[dict(text="Vzít ho na balkon, ať si na ohňostroj zvykne.", proc="Venku by se vyděsil ještě víc a mohl by utéct nebo spadnout."),
+             dict(text="Vytáhnout ho ze skrýše a pochovat ho.", proc="Ze skrýše ho netahej. Schovávání mu pomáhá. Počkej, až vyleze sám.")],
+    strach="Silvestr se třese a hrbí se. Bojí se každé rány.",
+    strachSpravne=dict(text="Mluvíš na něj tiše a necháš ho částečně schovaného pod ručníkem.",
+                       proc="Ručník jen volně položíš, aby se pod ním mohl schovat. Silvestra do něj nebalíš a nedržíš ho násilím."),
+    strachOtazka="Silvestr se bojí. Co uděláš jako první?",
+    strachSpatne=[dict(text="Rychle ho chytíš a pevně podržíš.", proc="Prudké pohyby a hrubé držení Silvestra vystraší ještě víc. Může kousnout nebo škrábnout."),
+                  dict(text="Pevně ho zabalíš do ručníku, aby se nehýbal.", proc="Pevné balení a držení ho vystraší ještě víc. Ručník mu má dát jen úkryt.")],
+    strachFoto="pacienti/silvestr",
+    domaci=True,   # a pet cat: the general fear signs and the „Doma:“ note show too (not for the tiger cub)
+    osetreni=(["mikrocip"], ["lek-uklidneni"]),
+    pozor="Na Silvestra nech kočku doma a zavři okna, dveře i dvířka pro kočku. Nikdy ji neber ven dívat se na ohňostroj.",
+    naStul="Polož Silvestra na vyšetřovací stůl: klepni na něj nebo ho přetáhni.",
+    vim="Vím, co Silvestr potřebuje →",
+    osetriNadpis="Ošetři Silvestra",
+    hotovo="Výborně! Silvestr má čip a doma na něj čeká bezpečná skrýš.",
+    konec="Silvestr přečkal ohňostroj v bezpečí za pračkou. Šťastný nový rok!",
+    texty=dict(
+        vetNastroje="Vezmi si nástroj ze skříňky a vyšetři Silvestra. Ultrazvuk najdeš na vozíku, na rentgen ho odneseš dveřmi vpravo. Můžeš ho vyšetřit, kolikrát chceš.",
+        vetLecbaPolice="Tyhle věci slouží k ošetření. Nejdřív zjisti, co Silvestr potřebuje.",
+        vetPolozit="Položit Silvestra na stůl",
+        vetStrachH="Pozor, Silvestr se bojí!",
+        vetStrachHint="Silvestr se bojí. Než ho vyšetříš, rozhodni, co uděláš jako první.",
+        vetOsetriIntro="Vezmi ze skříňky všechno, co Silvestr potřebuje, a použij to klepnutím.",
+        vetNepomuze="Tohle teď Silvestr nepotřebuje.",
+        vetOsetrenaHotovo="Hotovo, Silvestr je ošetřený.",
+        vetLekyH="Léky: vyber, jaký lék Silvestr potřebuje"),
+    vysetreniCs=dict(lupa="Prohlédnout Silvestra"),
+    sources="CP-FIREWORKS-SIGNS (signs of cats stressed by fireworks: hiding, eating or drinking less, fearful body language); PDSA-FIREWORKS (cats: cowering and hiding, trying to run away, refusing to eat, big pupils); VCA-FEARFREE (immediate stress response: increased heart rate; dilated pupils, hiding); CP-FIREWORKS (keep cats inside; spooked cats flee through a forgotten open window; microchip details up to date); BATTERSEA-FIREWORKS (close all doors, windows and block off cat flaps; a safe hiding place; keep cats indoors at night); PETMD-FIREWORKS (hiding reduces fear and stress; confining a cat to one room can increase anxiety; vet-prescribed medication); CATSTER-FIREWORKS (do not pull a hiding cat out); VCA-FIREWORKS (a vet can prescribe anti-anxiety medication, started before the bangs begin); AAHA-FELINE (let the cat hide partially under a towel)",
+    flags="Vet view (Lenka, 2026-11-29): fast heartbeat and dilated pupils fit acute fear; calming medicine optional, never a required choice (discussed and tried before New Year's Eve, not improvised); a microchip with up-to-date details is right after a previous escape (it identifies a lost cat, it does not prevent escape); the towel is a loose cover to hide under, never wrapping or restraint; the cat chooses his own safe hiding spot (not shut in a room if that adds stress).",
+)
