@@ -599,3 +599,29 @@ ADVENT = dict(
     ],
     flags="Lenka (2026-11-25): one tip per Sunday; shown only on the Advent Sundays. Vet view (2026-11-25): not every swallowed ribbon or tinsel needs surgery (it may pass, be vomited, or be removed by endoscope), so „Někdy je nutná operace.“; the lily message is right (true lilies and daylilies are the dangerous ones; Lenka keeps „lilie“ for children, 2026-11-25); the tree hazards are enough for children (fallen needles optional).",
 )
+
+
+# Christmas patient (#118, Lenka 2026-11-25/29): shown only on 24–26 December (or the test address ?datum=), a second
+# case for the card „Spolknutý provázek“: tinsel. Texts proofread by Lenka with the vet's view (2026-11-29).
+VANOCE = dict(
+    id="hvezdicka", foto="pacienti/hvezdicka", nemoc="spolknuty-provazek", kocka="Hvězdička, kočka, 3 roky",
+    dlazdice="Vánoce! Na Štědrý den přijela na pohotovost kočka Hvězdička.",
+    dny=[(12, 24), (12, 25), (12, 26)],
+    pribeh="Na Štědrý den odpoledne přiběhli do ordinace Terezka s tatínkem. Hvězdičku přinesli v přepravce zabalenou do deky. „Včera večer jsme zdobili stromeček a Hvězdička si celou dobu hrála se stříbrnou lametou. Dneska ráno dvakrát zvracela, nechce ani svou oblíbenou kapsičku a schovává se pod postelí. Tatínek myslí, že ji rozrušila návštěva od babičky. Ale na stromečku teď chybí kus lamety a pod ním jsme ho nenašli.“",
+    nalezy={"lupa": "Pod jazykem nic zachyceného není.",
+            "prohmatat": "Bříško ji bolí a střeva jsou na pohmat nahrnutá do záhybů.",
+            "rentgen": "Lameta na rentgenu vidět není, ale střeva jsou nahrnutá do záhybů jako harmonika.",
+            "ultrazvuk": "Střevo je nakrčené a uvnitř něj je vidět tenký světlý pruh.",
+            "krevni-test": "Ledviny jsou v pořádku."},
+    moznosti=["spolknuty-provazek", "otrava-liliemi", "chlupove-koule"],
+    proc={"otrava-liliemi": "Hvězdička nepřišla do styku s liliemi. Její potíže navíc odpovídají spolknutému provázku.",
+          "chlupove-koule": "Chlupovou kouli kočka obvykle vyzvrací. Hvězdička má ale nakrčená střeva a uvnitř je lameta."},
+    lecba="Operace: zatímco je Hvězdička v narkóze, veterinář lametu opatrně vyndá ze střeva. Pak zůstane pár dní na klinice, dostává tekutiny a lék proti bolesti.",
+    spatne=[dict(text="Počkat, jestli lameta vyjde sama.", proc="Lameta už způsobila, že se střevo nakrčilo. Kdyby se čekalo, mohla by ho poranit. Teď je potřeba operace."),
+            dict(text="Dát jí lék proti zvracení a poslat ji domů.", proc="Lék proti zvracení lametu neodstraní. Ta musí ze střeva ven.")],
+    pozor="Lametu, stužky a provázky schovej tam, kam kočka nedosáhne. Když kočka po hraní s lametou zvrací nebo nechce jíst, odvez ji hned k veterináři.",
+    konec="Hvězdička bude slavit Vánoce doma, jen o pár dní později.",
+    osetreni=(["operace", "lek-proti-bolesti"], ["infuze"]),
+    sources="VCA-LFB (string, yarn and tinsel; bunching; X-ray; surgery; fluids and pain medication); CB-FB (about half of linear foreign bodies anchored under the tongue; ultrasound shows plication and sometimes the item as a bright line); VCA-LFB-US (ultrasound may be better than X-rays for a linear foreign body); MSD-GI-OBSTRUCTION (surgery for suspected linear foreign bodies involving the intestine)",
+    flags="Vet view (Lenka, 2026-11-29): a credible picture for tinsel; surgery is right once the gut is plicated, no endoscope in the game; pain relief required, fluids optional; a normal kidney blood test does not rule out early lily poisoning, so the lily answer uses contact and the fitting signs instead; never suggest pulling a visible string.",
+)
