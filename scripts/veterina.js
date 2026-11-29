@@ -88,7 +88,7 @@
   function surprises() { return (V().zvlastni || []).filter(function (z) { return curedCount() >= z.odemknout; }); }
   // Sounds (#113): only after a tap, a button switches them off. Sick cats meow on the table (two recordings,
   // taken in turn by the order of the cases), frightened cats hiss, cured cats purr (two recordings in turn; the third one Lenka picked was too low to hear on laptop and phone speakers),
-  // Rádža growls when frightened. Healthy visits do not meow; Šuma and Fred have no sound (no free recording).
+  // Rádža growls when frightened. Healthy visits do not meow. Šuma calls on the table (a Eurasian lynx, Yle) and purrs when treated (a domestic cat's purr as a stand-in: no free lynx purr exists); Fred chatters when treated.
   // The choice is kept in localStorage when the browser allows it. Veterina.zvuky logs what played (for the tests).
   var zvuky = [], ztlumeno = false;
   try { ztlumeno = localStorage.getItem("vet-zvuky") === "vypnute"; } catch (e) { /* file:// or private mode */ }
@@ -100,6 +100,8 @@
   function zvukyFor(p) {
     var i = V().pripady.indexOf(p), card = p.nemoc && (D.nemoci.items || []).filter(function (c) { return c.id === p.nemoc; })[0];
     if (p.id === "radza") return { strach: "tygr" };
+    if (p.id === "suma") return { stul: "rys", hotovo: "predeni-1" };   // a lynx call on the table; a purr when treated (Lenka)
+    if (p.id === "fred") return { hotovo: "fretka" };
     if (i < 0) return {};
     return { stul: card && card.badge === "zdrava" ? null : "mnoukani-" + (i % 2 + 1), strach: "syceni", hotovo: "predeni-" + (i % 2 + 1) };
   }
