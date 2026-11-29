@@ -209,6 +209,7 @@ with sync_playwright() as p:
             r.ok((pg.locator(".vet-s-konec").count() == 1) == (j == len(Q["osetreni"]) - 1), f"{Q['id']}: used {t}")
         end = pg.locator(".vet-s-konec")
         r.ok(Q["hotovo"] in end.inner_text() and Q["pozor"] in end.inner_text() and end.locator("a.part-link").count() == 0, f"{Q['id']}: end, Pozor!, no card link")
+        r.ok(pg.evaluate("Veterina.zvuky.slice(-1)[0]") == {"suma": "predeni-1", "fred": "fretka"}[Q["id"]], f"{Q['id']}: its sound when treated")
         kl = [l for l in pg.locator(".vet-game").inner_text().split("\n") if "kočk" in l.lower() and l.strip() != "Pozor! " + Q["pozor"]]
         r.ok(not kl, f"{Q['id']}: the game never calls it a cat {kl}")
         pg.screenshot(path=shot(f"veterina-{Q['id']}.png"), full_page=True)
@@ -296,9 +297,9 @@ with sync_playwright() as p:
     r.ok(log()[n:] == ["syceni"], f"sound: {scared['id']} hisses when frightened")
     n = len(log()); zp.goto(url("/veterina/ordinace/radza")); zp.wait_for_timeout(120); zp.click(".vet-cat")
     r.ok(log()[n:] == ["tygr"], "sound: Rádža growls when frightened")
-    for q in V["prenosky"]:
-        n = len(log()); zp.goto(url("/veterina/ordinace/" + q["id"])); zp.wait_for_timeout(120); zp.click(".vet-cat")
-        r.ok(log()[n:] == [], f"sound: {q['id']} is silent")
+    for q, stul in (("suma", ["rys"]), ("fred", [])):
+        n = len(log()); zp.goto(url("/veterina/ordinace/" + q)); zp.wait_for_timeout(120); zp.click(".vet-cat")
+        r.ok(log()[n:] == stul, f"sound: {q} on the table {log()[n:]}")
     # a whole case ends with a purr: Felix needs no treatment
     felix = next(c for c in pr if c["id"] == "felix"); i = pr.index(felix)
     zp.goto(url("/veterina/ordinace/felix")); zp.wait_for_timeout(120); zp.click(".vet-cat")

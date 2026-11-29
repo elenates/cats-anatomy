@@ -521,6 +521,20 @@ window.ATLAS_DATA.zdroje = {
       licence: [{ text: "Licence: " }, { text: "CC0", href: "https://creativecommons.org/publicdomain/zero/1.0/" }, { text: " (volné dílo)." }],
       changes: [{ text: "Úpravy: zkráceno, hlasitost sjednocena s ostatními zvuky a převedeno do formátu MP3." }],
       figures: [{ cs: "Vrčení tygra", file: "sounds/veterina/tygr.mp3" }]
+    },
+    {
+      heading: "Volání rysa (Na veterině)",
+      parts: [{ text: "Autor: " }, { text: "Yle Arkisto (archiv finského rozhlasu)", href: "https://freesound.org/people/YleArkisto/sounds/243496/" }, { text: ". Zdroj: Freesound." }],
+      licence: [{ text: "Licence: " }, { text: "CC BY 4.0", href: "https://creativecommons.org/licenses/by/4.0/" }, { text: ". Naši upravenou verzi sdílíme pod stejnou licencí." }],
+      changes: [{ text: "Úpravy: zkráceno, hlasitost sjednocena s ostatními zvuky a převedeno do formátu MP3." }],
+      figures: [{ cs: "Volání rysa", file: "sounds/veterina/rys.mp3" }]
+    },
+    {
+      heading: "Fretka si hraje (Na veterině)",
+      parts: [{ text: "Autor: " }, { text: "J.Zazvurek", href: "https://freesound.org/people/J.Zazvurek/sounds/155115/" }, { text: ". Zdroj: Freesound." }],
+      licence: [{ text: "Licence: " }, { text: "CC BY 4.0", href: "https://creativecommons.org/licenses/by/4.0/" }, { text: ". Naši upravenou verzi sdílíme pod stejnou licencí." }],
+      changes: [{ text: "Úpravy: zkráceno, hlasitost sjednocena s ostatními zvuky a převedeno do formátu MP3." }],
+      figures: [{ cs: "Fretka si hraje", file: "sounds/veterina/fretka.mp3" }]
     }
   ],
 
