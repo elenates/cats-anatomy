@@ -470,11 +470,18 @@ window.ATLAS_DATA.zdroje = {
       figures: [{ cs: "Pacient Fred", file: "images/veterina/pacienti/fred.webp" }, { cs: "Pacient Fred na stole", file: "images/veterina/vyrezy/fred.webp" }]
     },
     {
-      heading: "Přepravka, krabice a dort (Na veterině)",
+      heading: "Pacientka Hvězdička (Na veterině)",
+      parts: [{ text: "Autor: " }, { text: "Jessie Tarbox Beals, asi 1907", href: "https://commons.wikimedia.org/wiki/File:White_cat_beneath_a_Christmas_tree,_ca._1907_(15337485476).jpg" }, { text: ". Zdroj: Schlesinger Library, Harvard University, přes Wikimedia Commons." }],
+      licence: [{ text: "Licence: volné dílo (public domain)." }],
+      changes: [{ text: "Úpravy: zmenšeno a převedeno do formátu WebP; vyříznuto z pozadí pro umístění na vyšetřovací stůl." }],
+      figures: [{ cs: "Pacientka Hvězdička", file: "images/veterina/pacienti/hvezdicka.webp" }, { cs: "Pacientka Hvězdička na stole", file: "images/veterina/vyrezy/hvezdicka.webp" }]
+    },
+    {
+      heading: "Přepravka, krabice, dort a stromeček (Na veterině)",
       parts: [{ text: "Autor: projekt Kočičí tělo pod lupou. Vlastní kresby nakreslené přímo pro tuto aplikaci." }],
       licence: [{ text: "Licence: MIT, stejně jako kód aplikace." }],
       changes: [{ text: "Úpravy: žádné, jde o původní kresby." }],
-      figures: [{ cs: "Zavřená přepravka", file: "images/veterina/prepravka.svg" }, { cs: "Kulatá krabice s mašlí", file: "images/veterina/krabice-dort.svg" }, { cs: "Dort se svíčkami", file: "images/veterina/dort.svg" }]
+      figures: [{ cs: "Zavřená přepravka", file: "images/veterina/prepravka.svg" }, { cs: "Kulatá krabice s mašlí", file: "images/veterina/krabice-dort.svg" }, { cs: "Dort se svíčkami", file: "images/veterina/dort.svg" }, { cs: "Vánoční stromeček", file: "images/veterina/stromecek.svg" }]
     }
   ],
 

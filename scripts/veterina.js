@@ -82,7 +82,7 @@
   /* ---------- Ordinace: the game ---------- */
   var cured = {};   // case id -> true; only while the page is open (no points, nothing saved)
   function V() { return D.veterina || { pripady: [], vysetreni: [] }; }
-  function findCase(id) { return V().pripady.concat(V().zvlastni || [], V().prenosky || []).filter(function (p) { return p.id === id; })[0]; }
+  function findCase(id) { return V().pripady.concat(V().zvlastni || [], V().prenosky || [], V().vanoce ? [V().vanoce] : []).filter(function (p) { return p.id === id; })[0]; }
   // The surprise patients (#104): shown once enough cats are cured while the page is open.
   function curedCount() { return V().pripady.filter(function (p) { return cured[p.id]; }).length; }
   function surprises() { return (V().zvlastni || []).filter(function (z) { return curedCount() >= z.odemknout; }); }
@@ -102,6 +102,7 @@
     if (p.id === "radza") return { strach: "tygr" };
     if (p.id === "suma") return { stul: "rys", hotovo: "predeni-1" };   // a lynx call on the table; a purr when treated (Lenka)
     if (p.id === "fred") return { hotovo: "fretka" };
+    if (V().vanoce && p.id === V().vanoce.id) return { stul: "mnoukani-1", hotovo: "predeni-2" };
     if (i < 0) return {};
     return { stul: card && card.badge === "zdrava" ? null : "mnoukani-" + (i % 2 + 1), strach: "syceni", hotovo: "predeni-" + (i % 2 + 1) };
   }
@@ -155,6 +156,11 @@
     svg.innerHTML = h;
     return svg;
   }
+  // The Christmas patient (#118): only on the days in vanoce.dny.
+  function christmasToday(now) {
+    var X = V().vanoce; now = now || dnes();
+    return !!X && X.dny.some(function (d) { return d[0] === now.getMonth() + 1 && d[1] === now.getDate(); });
+  }
   function birthdayToday(now) {
     var B = V().narozeniny; now = now || dnes();
     return !!B && B.dny.some(function (d) { return d[0] === now.getMonth() + 1 && d[1] === now.getDate(); });
@@ -194,6 +200,13 @@
           el("p", { "class": "card-p", text: fmt(A.text, { svicky: A.svicky[an - 1] }) }),
           el("div", { "class": "nemoc-pozor", role: "note" }, [el("strong", { text: (D.nemoci.labels || {}).pozor || "Pozor!" }),
             document.createTextNode(" " + tip.tema + ": " + tip.text)])])]));
+    }
+    if (christmasToday()) {
+      var X = V().vanoce;
+      nodes.push(el("a", { "class": "vet-prekvapeni vet-vanoce" + (cured[X.id] ? " is-cured" : ""), href: "#/veterina/ordinace/" + X.id, "data-pacient": X.id }, [
+        el("img", { src: "images/veterina/" + X.foto + ".webp", alt: "" }),
+        el("span", null, [el("strong", { text: X.dlazdice }), el("span", { "class": "vet-jmeno", text: X.kocka }),
+          cured[X.id] ? el("span", { "class": "vet-tlapka", role: "img", "aria-label": ui.vetOsetreno || "ošetřeno", text: "🐾" }) : null])]));
     }
     if (birthdayToday()) {
       var B = V().narozeniny;
@@ -292,6 +305,7 @@
     var next = el("button", { type: "button", "class": "quiz-next", disabled: "", text: p.vim || ui.vetVim || "Vím, co kočce je →" });
     var room = el("div", { "class": "vet-room", role: "group", "aria-label": ui.vetOrdinace || "Ordinace" });
     room.appendChild(el("img", { "class": "vet-room-bg", src: "images/veterina/ordinace.svg", alt: "" }));
+    if (V().vanoce && p.id === V().vanoce.id) room.appendChild(el("img", { "class": "vet-stromecek", src: "images/veterina/stromecek.svg", alt: "" }));
     room.appendChild(el("span", { "class": "vet-room-label vet-l-cekarna", "aria-hidden": "true", text: ui.vetCekarna || "Čekárna" }));
     room.appendChild(el("span", { "class": "vet-room-label vet-l-rentgen", "aria-hidden": "true", text: ui.vetRentgenDvere || "Rentgen" }));
     var table = el("button", { type: "button", "class": "vet-table", "aria-label": ui.vetStul || "Vyšetřovací stůl" });
@@ -452,6 +466,7 @@
       var s4 = step(host, p.hotovo || ui.vetHotovo || "Výborně! Víš, co kočce je i co jí pomůže.", "vet-s-konec");
       if (p.pozor) s4.sec.appendChild(el("div", { "class": "nemoc-pozor", role: "note" }, [
         el("strong", { text: (D.nemoci.labels || {}).pozor || "Pozor!" }), document.createTextNode(" " + p.pozor)]));
+      if (p.konec) s4.sec.appendChild(el("p", { "class": "vet-konec", text: p.konec }));
       if (c) s4.sec.appendChild(el("p", null, [el("a", { "class": "part-link", href: "#/veterina/nemoci/" + p.nemoc, "data-karta": p.nemoc,
         text: fmt(ui.readCard || "Přečti si kartičku: {name} →", { name: c.cs }) })]));
       var dalsi = el("button", { type: "button", "class": "quiz-open vet-dalsi", text: ui.vetDalsi || "Další pacient" });
@@ -556,5 +571,5 @@
     return renderStart();
   }
 
-  window.Veterina = { render: render, cured: cured, birthdayToday: birthdayToday, adventSunday: adventSunday, zvuky: zvuky };
+  window.Veterina = { render: render, cured: cured, birthdayToday: birthdayToday, christmasToday: christmasToday, adventSunday: adventSunday, zvuky: zvuky };
 })();
