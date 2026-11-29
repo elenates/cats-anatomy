@@ -136,6 +136,18 @@ if A:
         if not refs: fails.append(f"advent {t['tema']}: no sources")
         for ref in refs:
             if "| " + ref + " |" not in refs_md: fails.append(f"advent {t['tema']}: source {ref} not in references.md")
+# Christmas patient (#118): a case for an existing card, with its own pictures, items and sources
+X = getattr(V, "VANOCE", None)
+if X:
+    if X["nemoc"] not in cards or any(m not in cards for m in X["moznosti"]) or X["nemoc"] not in X["moznosti"]: fails.append("vanoce: cards")
+    for k in X["nalezy"]:
+        if k not in V.VYSETRENI: fails.append(f"vanoce: finding for unknown exam {k}")
+    for m in X["moznosti"]:
+        if m != X["nemoc"] and not X["proc"].get(m): fails.append(f"vanoce: no why for {m}")
+    for t in X["osetreni"][0] + X["osetreni"][1]:
+        if t not in V.LECBA_CS: fails.append(f"vanoce: unknown item {t}")
+    if sorted(X["dny"]) != [(12, 24), (12, 25), (12, 26)]: fails.append("vanoce: only 24–26 December")
+    pictures(X)
 for c in sorted(cards - used): fails.append(f"card {c} has no case")
 if len(set(fotos)) != len(fotos): fails.append("two cases share a patient photo")
 print(f"veterina cases: {len(V.PRIPADY)} cases for {len(cards)} cards")

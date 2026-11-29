@@ -21,7 +21,7 @@ with sync_playwright() as p:
     pg.screenshot(path=shot("veterina-cekarna.png"))
 
     done = []
-    for c in V["pripady"]:
+    for c in V["pripady"] + [V["vanoce"]]:   # the Christmas patient (#118) plays like any case
         pg.goto(url("/veterina/ordinace/" + c["id"])); pg.wait_for_timeout(150)
         r.ok(pg.locator(".screen-title").inner_text() == c["jmeno"] and c["pribeh"] in pg.locator(".vet-patient").inner_text(), f"{c['id']}: story")
         r.ok(pg.locator(".vet-patient img").evaluate("i => i.complete && i.naturalWidth > 0"), f"{c['id']}: photo loads")
@@ -102,6 +102,7 @@ with sync_playwright() as p:
         r.ok(end.count() == 1 and ui["vetHotovo"] in end.inner_text(), f"{c['id']}: end")
         r.ok((end.locator(".nemoc-pozor").count() == 1) == bool(c["pozor"]) and (not c["pozor"] or c["pozor"] in end.inner_text()), f"{c['id']}: Pozor!")
         r.ok(end.locator(f"a[href='#/veterina/nemoci/{c['nemoc']}']").count() == 1, f"{c['id']}: link to the card")
+        if c.get("konec"): r.ok(c["konec"] in end.inner_text(), f"{c['id']}: its own last line")
         done.append(c["id"])
         if c["id"] == "ferda":
             r.ok(pg.locator("[data-nalez='rentgen'] .vet-nalez-obr").evaluate("i => i.naturalWidth > 0"), "ferda: dental X-ray with the X-ray finding")
@@ -118,16 +119,16 @@ with sync_playwright() as p:
     # The surprise patient (#104): the tiger cub Rádža, in the waiting room once enough cats are cured
     Z = V["zvlastni"][0]
     pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(150)
-    tile = pg.locator(".vet-prekvapeni")
+    tile = pg.locator(".vet-prekvapeni:not(.vet-narozeniny):not(.vet-vanoce)")   # the date tiles may show on their days
     r.ok(len(done) >= Z["odemknout"] and tile.count() == 1 and ui["vetPrekvapeni"] in tile.inner_text() and Z["kocka"] in tile.inner_text(), "surprise patient shown after cures")
-    try: pg.wait_for_function("() => { const i = document.querySelector('.vet-prekvapeni img'); return i && i.complete && i.naturalWidth > 0; }", timeout=5000)
+    try: pg.wait_for_function("() => { const i = document.querySelector('.vet-prekvapeni:not(.vet-narozeniny):not(.vet-vanoce) img'); return i && i.complete && i.naturalWidth > 0; }", timeout=5000)
     except Exception: pass
     r.ok(tile.locator("img").evaluate("i => i.complete && i.naturalWidth > 0"), "surprise photo loads")
     for _ in range(12):
         pg.click(".vet-random"); pg.wait_for_timeout(60)
         r.ok(pg.evaluate("location.hash").split("/")[-1] != Z["id"], "Náhodný pacient never picks the surprise patient")
         pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(60)
-    pg.click(".vet-prekvapeni"); pg.wait_for_timeout(150)
+    tile.click(); pg.wait_for_timeout(150)
     r.ok(pg.locator(".screen-title").inner_text() == Z["jmeno"] and Z["pribeh"] in pg.locator(".vet-patient").inner_text(), "radza: story")
     r.ok(pg.locator(".vet-room-hint").inner_text() == Z["naStul"], "radza: put him on the table")
     pg.wait_for_function("() => { const i = document.querySelector('.vet-cat img'); return i && i.complete && i.naturalWidth > 0; }", timeout=5000)
@@ -217,9 +218,24 @@ with sync_playwright() as p:
     r.ok(pg.locator(".vet-prenoska.is-open.is-cured").count() == len(P) and pg.locator(".vet-prenosky .vet-tlapka").count() == len(P), "both carrier patients open with a paw")
     for _ in range(10):
         pg.click(".vet-random"); pg.wait_for_timeout(50)
-        r.ok(pg.evaluate("location.hash").split("/")[-1] not in list(P) + [V["narozeniny"]["id"]], "Náhodný pacient never picks a carrier patient or the birthday guest")
+        r.ok(pg.evaluate("location.hash").split("/")[-1] not in list(P) + [V["narozeniny"]["id"], V["vanoce"]["id"]], "Náhodný pacient never picks a carrier patient, the birthday guest or the Christmas patient")
         pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(50)
 
+
+
+    # The Christmas patient (#118): its tile only on 24–26 December; the room has a little tree; Náhodný never picks it
+    X = V["vanoce"]
+    days = pg.evaluate("[[12,23],[12,24],[12,25],[12,26],[12,27],[1,24]].map(d => Veterina.christmasToday(new Date(2026, d[0] - 1, d[1])))")
+    r.ok(days == [False, True, True, True, False, False], f"Christmas only on 24–26 December {days}")
+    pg.goto(url("/veterina/ordinace?datum=2026-12-24")); pg.wait_for_timeout(150)
+    t = pg.locator(".vet-vanoce")
+    r.ok(t.count() == 1 and X["dlazdice"] in t.inner_text() and t.locator(".vet-tlapka").count() == 1, "24 December: the Christmas tile, with a paw once treated")
+    pg.goto(url("/veterina/ordinace?datum=2026-12-27")); pg.wait_for_timeout(150)
+    r.ok(pg.locator(".vet-vanoce").count() == 0, "27 December: no Christmas tile")
+    pg.goto(url("/veterina/ordinace/" + X["id"])); pg.wait_for_timeout(150)
+    r.ok(pg.locator(".vet-stromecek").evaluate("i => i.complete && i.naturalWidth > 0"), "Christmas: the tree in the exam room")
+    pg.goto(url("/veterina/ordinace/mourek")); pg.wait_for_timeout(150)
+    r.ok(pg.locator(".vet-stromecek").count() == 0, "no tree for other patients")
 
     # Advent Sundays (#118): the wreath with one more candle and one tip per Sunday; the hidden address
     # „?datum=RRRR-MM-DD“ shows any day. The four Sundays before 25 December, also when 24 December is a Sunday.
