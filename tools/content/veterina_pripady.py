@@ -629,20 +629,20 @@ VANOCE = dict(
 
 # New Year guest (#118, Lenka 2026-11-25/29): shown only on 31 December and 1 January (or the test address ?datum=).
 # A cat frightened by fireworks, no illness card: one question „Co Silvestr potřebuje?“ like Rádža.
-# Texts proofread by Lenka with the vet's view (2026-11-29). Photo: Lenka's pick A; sound: Lenka's pick C.
+# Texts proofread by Lenka with the vet's view (2026-11-29, final wording the same evening). Photo: Lenka's pick A; sound: Lenka's pick C.
 SILVESTR = dict(
     id="silvestr", jmeno="Silvestr", kocka="Silvestr, kocour, 4 roky", foto="pacienti/silvestr",
     dlazdice="Silvestr!",
     dny=[(12, 31), (1, 1)],
-    pribeh="Loni na Silvestra Silvestr utekl otevřeným oknem, když začal ohňostroj. Vrátil se až po dvou dnech. Dnes už od odpoledne sedí schovaný za pračkou, třese se a nechce jíst. Sousedé radí: ‚Vezměte ho na balkon, ať si na ohňostroj zvykne.‘",
+    pribeh="Loni na Silvestra Silvestr utekl otevřeným oknem, když začal ohňostroj. Vrátil se až po dvou dnech. Dnes už od odpoledne sedí schovaný za pračkou, třese se a nechce jíst. Sousedé radí: „Vezměte ho na balkon, ať si na ohňostroj zvykne.“",
     nalezy={"stetoskop": "Srdce mu rychle buší.",
             "lupa": "Zornice má rozšířené. Jinak se při vyšetření neukazuje žádný zdravotní problém."},
     otazka="Co Silvestr potřebuje?",
     potrebuje=dict(text="Klidné místo doma, kde se může schovat, zavřená okna a dvířka pro kočku a čip, kdyby přece jen utekl.",
-                   proc="Doma v bezpečné skrýši se Silvestr bojí méně. Zavřená okna a dvířka mu nedovolí utéct. Čip pomůže, aby ho poznali a vrátili domů, kdyby se přece jen ztratil."),
+                   proc="Doma v bezpečné skrýši se Silvestr bojí méně. Zavřená okna a dvířka mu nedovolí utéct. Díky čipu ho mohou poznat a vrátit domů, kdyby se přece jen ztratil."),
     spatne=[dict(text="Vzít ho na balkon, ať si na ohňostroj zvykne.", proc="Venku by se vyděsil ještě víc a mohl by utéct nebo spadnout."),
              dict(text="Vytáhnout ho ze skrýše a pochovat ho.", proc="Ze skrýše ho netahej. Schovávání mu pomáhá. Počkej, až vyleze sám.")],
-    strach="Silvestr se třese a hrbí se. Bojí se každé rány.",
+    strach="Silvestr se třese a hrbí. Bojí se každé rány.",
     strachSpravne=dict(text="Mluvíš na něj tiše a necháš ho částečně schovaného pod ručníkem.",
                        proc="Ručník jen volně položíš, aby se pod ním mohl schovat. Silvestra do něj nebalíš a nedržíš ho násilím."),
     strachOtazka="Silvestr se bojí. Co uděláš jako první?",
@@ -656,7 +656,7 @@ SILVESTR = dict(
     vim="Vím, co Silvestr potřebuje →",
     osetriNadpis="Ošetři Silvestra",
     hotovo="Výborně! Silvestr má čip a doma na něj čeká bezpečná skrýš.",
-    konec="Silvestr přečkal ohňostroj v bezpečí za pračkou. Šťastný nový rok!",
+    konec="Silvestr přečká ohňostroj v bezpečí za pračkou. Šťastný nový rok!",
     texty=dict(
         vetNastroje="Vezmi si nástroj ze skříňky a vyšetři Silvestra. Ultrazvuk najdeš na vozíku, na rentgen ho odneseš dveřmi vpravo. Můžeš ho vyšetřit, kolikrát chceš.",
         vetLecbaPolice="Tyhle věci slouží k ošetření. Nejdřív zjisti, co Silvestr potřebuje.",
