@@ -148,6 +148,27 @@ if X:
         if t not in V.LECBA_CS: fails.append(f"vanoce: unknown item {t}")
     if sorted(X["dny"]) != [(12, 24), (12, 25), (12, 26)]: fails.append("vanoce: only 24–26 December")
     pictures(X)
+# New Year guest (#118): a frightened pet cat, no card; own pictures, items with icons, sources listed; calming medicine never required (vet)
+G = getattr(V, "SILVESTR", None)
+if G:
+    for k in ("jmeno", "kocka", "dlazdice", "pribeh", "otazka", "strach", "strachOtazka", "pozor", "naStul", "vim", "osetriNadpis", "hotovo", "konec", "sources"):
+        if not G.get(k, "").strip(): fails.append(f"silvestr: empty {k}")
+    if G["id"] in ids or G["id"] in special: fails.append("silvestr: same id as another patient")
+    if sorted(G["dny"]) != [(1, 1), (12, 31)]: fails.append("silvestr: only 31 December and 1 January")
+    if not G["potrebuje"].get("text") or not G["potrebuje"].get("proc"): fails.append("silvestr: right answer needs text and why")
+    for lst in (G["spatne"], G["strachSpatne"]):
+        if len(lst) != 2 or any(not w.get("text") or not w.get("proc") for w in lst): fails.append("silvestr: needs two wrong answers with why")
+    for k in G["nalezy"]:
+        if k not in V.VYSETRENI: fails.append(f"silvestr: finding for unknown exam {k}")
+    need, also = G["osetreni"]
+    if "lek-uklidneni" in need: fails.append("silvestr: calming medicine must stay optional (vet, 2026-11-29)")
+    for t in need + also:
+        if t not in V.LECBA_CS: fails.append(f"silvestr: unknown item {t}")
+        elif not os.path.exists(os.path.join(ROOT, "images", "veterina", "nastroje", t + ".svg")): fails.append(f"silvestr: no icon {t}")
+    if "kočk" in " ".join(G["texty"].values()).lower(): fails.append("silvestr: own wording still says kočka")
+    if "zabal" in G["strachSpravne"]["text"]: fails.append("silvestr: the towel is a cover, never wrapping (vet)")
+    if not os.path.exists(os.path.join(ROOT, "sounds", "veterina", "ohnostroj.mp3")): fails.append("silvestr: fireworks sound missing")
+    pictures(G)
 for c in sorted(cards - used): fails.append(f"card {c} has no case")
 if len(set(fotos)) != len(fotos): fails.append("two cases share a patient photo")
 print(f"veterina cases: {len(V.PRIPADY)} cases for {len(cards)} cards")

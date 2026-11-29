@@ -82,13 +82,13 @@
   /* ---------- Ordinace: the game ---------- */
   var cured = {};   // case id -> true; only while the page is open (no points, nothing saved)
   function V() { return D.veterina || { pripady: [], vysetreni: [] }; }
-  function findCase(id) { return V().pripady.concat(V().zvlastni || [], V().prenosky || [], V().vanoce ? [V().vanoce] : []).filter(function (p) { return p.id === id; })[0]; }
+  function findCase(id) { return V().pripady.concat(V().zvlastni || [], V().prenosky || [], V().vanoce ? [V().vanoce] : [], V().silvestr ? [V().silvestr] : []).filter(function (p) { return p.id === id; })[0]; }
   // The surprise patients (#104): shown once enough cats are cured while the page is open.
   function curedCount() { return V().pripady.filter(function (p) { return cured[p.id]; }).length; }
   function surprises() { return (V().zvlastni || []).filter(function (z) { return curedCount() >= z.odemknout; }); }
   // Sounds (#113): only after a tap, a button switches them off. Sick cats meow on the table (two recordings,
   // taken in turn by the order of the cases), frightened cats hiss, cured cats purr (two recordings in turn; the third one Lenka picked was too low to hear on laptop and phone speakers),
-  // Rádža growls when frightened. Healthy visits do not meow. Šuma calls on the table (a Eurasian lynx, Yle) and purrs when treated (a domestic cat's purr as a stand-in: no free lynx purr exists); Fred chatters when treated.
+  // Rádža growls when frightened. Healthy visits do not meow. Šuma calls on the table (a Eurasian lynx, Yle) and purrs when treated (a domestic cat's purr as a stand-in: no free lynx purr exists); Fred chatters when treated. Silvestr (New Year) hears fireworks when he is put on the table and purrs when treated.
   // The choice is kept in localStorage when the browser allows it. Veterina.zvuky logs what played (for the tests).
   var zvuky = [], ztlumeno = false;
   try { ztlumeno = localStorage.getItem("vet-zvuky") === "vypnute"; } catch (e) { /* file:// or private mode */ }
@@ -103,6 +103,7 @@
     if (p.id === "suma") return { stul: "rys", hotovo: "predeni-1" };   // a lynx call on the table; a purr when treated (Lenka)
     if (p.id === "fred") return { hotovo: "fretka" };
     if (V().vanoce && p.id === V().vanoce.id) return { stul: "mnoukani-1", hotovo: "predeni-2" };
+    if (V().silvestr && p.id === V().silvestr.id) return { strach: "ohnostroj", hotovo: "predeni-1" };   // fireworks when he is put on the table
     if (i < 0) return {};
     return { stul: card && card.badge === "zdrava" ? null : "mnoukani-" + (i % 2 + 1), strach: "syceni", hotovo: "predeni-" + (i % 2 + 1) };
   }
@@ -161,6 +162,11 @@
     var X = V().vanoce; now = now || dnes();
     return !!X && X.dny.some(function (d) { return d[0] === now.getMonth() + 1 && d[1] === now.getDate(); });
   }
+  // The New Year guest (#118): only on the days in silvestr.dny (31 December and 1 January).
+  function newYearToday(now) {
+    var G = V().silvestr; now = now || dnes();
+    return !!G && G.dny.some(function (d) { return d[0] === now.getMonth() + 1 && d[1] === now.getDate(); });
+  }
   function birthdayToday(now) {
     var B = V().narozeniny; now = now || dnes();
     return !!B && B.dny.some(function (d) { return d[0] === now.getMonth() + 1 && d[1] === now.getDate(); });
@@ -207,6 +213,13 @@
         el("img", { src: "images/veterina/" + X.foto + ".webp", alt: "" }),
         el("span", null, [el("strong", { text: X.dlazdice }), el("span", { "class": "vet-jmeno", text: X.kocka }),
           cured[X.id] ? el("span", { "class": "vet-tlapka", role: "img", "aria-label": ui.vetOsetreno || "ošetřeno", text: "🐾" }) : null])]));
+    }
+    if (newYearToday()) {
+      var G = V().silvestr;
+      nodes.push(el("a", { "class": "vet-prekvapeni vet-silvestr" + (cured[G.id] ? " is-cured" : ""), href: "#/veterina/ordinace/" + G.id, "data-pacient": G.id }, [
+        el("img", { src: "images/veterina/" + G.foto + ".webp", alt: "" }),
+        el("span", null, [el("strong", { text: G.dlazdice }), el("span", { "class": "vet-jmeno", text: G.kocka }),
+          cured[G.id] ? el("span", { "class": "vet-tlapka", role: "img", "aria-label": ui.vetOsetreno || "ošetřeno", text: "🐾" }) : null])]));
     }
     if (birthdayToday()) {
       var B = V().narozeniny;
@@ -412,15 +425,15 @@
         el("h3", { "class": "card-h", text: ui.vetStrachH || "Pozor, kočka se bojí!" }),
         el("div", { "class": "vet-strach-row" }, [
           el("img", { src: "images/veterina/" + (p.strachFoto || S.foto) + ".webp", alt: p.strachFoto ? p.strach : (ui.vetStrachFoto || "") }),
-          el("div", null, [el("p", { "class": "card-p vet-strach-znaky", text: p.strach }), p.strachSpravne ? null : el("p", { "class": "card-p", text: S.jak }),
+          el("div", null, [el("p", { "class": "card-p vet-strach-znaky", text: p.strach }), p.strachSpravne && !p.domaci ? null : el("p", { "class": "card-p", text: S.jak }),
             el("p", { "class": "card-p vet-strach-otazka", text: p.strachOtazka || S.otazka })])])]);
       s1.sec.insertBefore(box, results.previousSibling);
-      var right = p.strachSpravne || S.spravne;   // a tiger cub is never handled like a pet cat
+      var right = p.strachSpravne || S.spravne;   // a tiger cub is never handled like a pet cat; Silvestr has his own wording
       var opts = [{ key: "spravne", text: right.text, right: true, why: right.proc }].concat((p.strachSpatne || S.spatne).map(function (w, i) {
         return { key: "strach-" + i, text: w.text, right: false, why: w.proc }; }));
       choice(box, opts, function () {
         calm = true; room.classList.remove("is-scared"); setTools();
-        if (!p.strachSpravne) box.appendChild(el("div", { "class": "nemoc-pozor", role: "note" }, [document.createTextNode(S.doma)]));
+        if (!p.strachSpravne || p.domaci) box.appendChild(el("div", { "class": "nemoc-pozor", role: "note" }, [document.createTextNode(S.doma)]));
         hint.textContent = ui.vetNastroje || "";
       });
     }
@@ -571,5 +584,5 @@
     return renderStart();
   }
 
-  window.Veterina = { render: render, cured: cured, birthdayToday: birthdayToday, christmasToday: christmasToday, adventSunday: adventSunday, zvuky: zvuky };
+  window.Veterina = { render: render, cured: cured, birthdayToday: birthdayToday, christmasToday: christmasToday, newYearToday: newYearToday, adventSunday: adventSunday, zvuky: zvuky };
 })();

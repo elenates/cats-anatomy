@@ -477,6 +477,13 @@ window.ATLAS_DATA.zdroje = {
       figures: [{ cs: "Pacientka Hvězdička", file: "images/veterina/pacienti/hvezdicka.webp" }, { cs: "Pacientka Hvězdička na stole", file: "images/veterina/vyrezy/hvezdicka.webp" }]
     },
     {
+      heading: "Pacient Silvestr (Na veterině)",
+      parts: [{ text: "Autor: " }, { text: "Ambo100", href: "https://commons.wikimedia.org/wiki/File:Scared_cat2.jpg" }, { text: ". Zdroj: Wikimedia Commons." }],
+      licence: [{ text: "Licence: volné dílo (public domain)." }],
+      changes: [{ text: "Úpravy: zmenšeno a převedeno do formátu WebP; vyříznuto z pozadí pro umístění na vyšetřovací stůl." }],
+      figures: [{ cs: "Pacient Silvestr", file: "images/veterina/pacienti/silvestr.webp" }, { cs: "Pacient Silvestr na stole", file: "images/veterina/vyrezy/silvestr.webp" }]
+    },
+    {
       heading: "Přepravka, krabice, dort a stromeček (Na veterině)",
       parts: [{ text: "Autor: projekt Kočičí tělo pod lupou. Vlastní kresby nakreslené přímo pro tuto aplikaci." }],
       licence: [{ text: "Licence: MIT, stejně jako kód aplikace." }],
@@ -542,6 +549,13 @@ window.ATLAS_DATA.zdroje = {
       licence: [{ text: "Licence: " }, { text: "CC BY 4.0", href: "https://creativecommons.org/licenses/by/4.0/" }, { text: ". Naši upravenou verzi sdílíme pod stejnou licencí." }],
       changes: [{ text: "Úpravy: zkráceno, hlasitost sjednocena s ostatními zvuky a převedeno do formátu MP3." }],
       figures: [{ cs: "Fretka si hraje", file: "sounds/veterina/fretka.mp3" }]
+    },
+    {
+      heading: "Ohňostroj (Na veterině)",
+      parts: [{ text: "Autor: " }, { text: "thore", href: "https://commons.wikimedia.org/wiki/File:1_minute_silvester_at_2_30_am_in_berlin.ogg" }, { text: ". Zdroj: Wikimedia Commons." }],
+      licence: [{ text: "Licence: volné dílo (public domain)." }],
+      changes: [{ text: "Úpravy: zkráceno, hlasitost sjednocena s ostatními zvuky a převedeno do formátu MP3." }],
+      figures: [{ cs: "Ohňostroj", file: "sounds/veterina/ohnostroj.mp3" }]
     }
   ],
 

@@ -119,9 +119,9 @@ with sync_playwright() as p:
     # The surprise patient (#104): the tiger cub Rádža, in the waiting room once enough cats are cured
     Z = V["zvlastni"][0]
     pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(150)
-    tile = pg.locator(".vet-prekvapeni:not(.vet-narozeniny):not(.vet-vanoce)")   # the date tiles may show on their days
+    tile = pg.locator(".vet-prekvapeni:not(.vet-narozeniny):not(.vet-vanoce):not(.vet-silvestr)")   # the date tiles may show on their days
     r.ok(len(done) >= Z["odemknout"] and tile.count() == 1 and ui["vetPrekvapeni"] in tile.inner_text() and Z["kocka"] in tile.inner_text(), "surprise patient shown after cures")
-    try: pg.wait_for_function("() => { const i = document.querySelector('.vet-prekvapeni:not(.vet-narozeniny):not(.vet-vanoce) img'); return i && i.complete && i.naturalWidth > 0; }", timeout=5000)
+    try: pg.wait_for_function("() => { const i = document.querySelector('.vet-prekvapeni:not(.vet-narozeniny):not(.vet-vanoce):not(.vet-silvestr) img'); return i && i.complete && i.naturalWidth > 0; }", timeout=5000)
     except Exception: pass
     r.ok(tile.locator("img").evaluate("i => i.complete && i.naturalWidth > 0"), "surprise photo loads")
     for _ in range(12):
@@ -218,7 +218,7 @@ with sync_playwright() as p:
     r.ok(pg.locator(".vet-prenoska.is-open.is-cured").count() == len(P) and pg.locator(".vet-prenosky .vet-tlapka").count() == len(P), "both carrier patients open with a paw")
     for _ in range(10):
         pg.click(".vet-random"); pg.wait_for_timeout(50)
-        r.ok(pg.evaluate("location.hash").split("/")[-1] not in list(P) + [V["narozeniny"]["id"], V["vanoce"]["id"]], "Náhodný pacient never picks a carrier patient, the birthday guest or the Christmas patient")
+        r.ok(pg.evaluate("location.hash").split("/")[-1] not in list(P) + [V["narozeniny"]["id"], V["vanoce"]["id"], V["silvestr"]["id"]], "Náhodný pacient never picks a carrier patient, the birthday guest, the Christmas or the New Year patient")
         pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(50)
 
 
@@ -236,6 +236,58 @@ with sync_playwright() as p:
     r.ok(pg.locator(".vet-stromecek").evaluate("i => i.complete && i.naturalWidth > 0"), "Christmas: the tree in the exam room")
     pg.goto(url("/veterina/ordinace/mourek")); pg.wait_for_timeout(150)
     r.ok(pg.locator(".vet-stromecek").count() == 0, "no tree for other patients")
+
+    # The New Year guest (#118): his tile only on 31 December and 1 January; frightened, his own and the cat fear texts;
+    # what he needs; a microchip, calming medicine also right but never required; fireworks on the table, a purr at the end
+    G = V["silvestr"]
+    days = pg.evaluate("[[12,30],[12,31],[1,1],[1,2],[6,1]].map(d => Veterina.newYearToday(new Date(2026, d[0] - 1, d[1])))")
+    r.ok(days == [False, True, True, False, False], f"New Year only on 31 December and 1 January {days}")
+    pg.goto(url("/veterina/ordinace?datum=2026-12-30")); pg.wait_for_timeout(150)
+    r.ok(pg.locator(".vet-silvestr").count() == 0, "30 December: no New Year tile")
+    for d in ("2026-12-31", "2027-01-01"):
+        pg.goto(url("/veterina/ordinace?datum=" + d)); pg.wait_for_timeout(150)
+        t = pg.locator(".vet-silvestr")
+        r.ok(t.count() == 1 and G["dlazdice"] in t.inner_text() and G["kocka"] in t.inner_text(), f"{d}: the New Year tile")
+    pg.wait_for_function("() => { const i = document.querySelector('.vet-silvestr img'); return i && i.complete && i.naturalWidth > 0; }", timeout=5000)
+    t.click(); pg.wait_for_timeout(150)
+    r.ok(pg.locator(".screen-title").inner_text() == G["jmeno"] and G["pribeh"] in pg.locator(".vet-patient").inner_text(), "silvestr: story")
+    pg.wait_for_function("() => { const i = document.querySelector('.vet-cat img'); return i && i.complete && i.naturalWidth > 0; }", timeout=5000)
+    n = len(pg.evaluate("Veterina.zvuky.slice()"))
+    pg.click(".vet-cat"); pg.wait_for_timeout(50)
+    r.ok(pg.evaluate("Veterina.zvuky.slice()")[n:] == ["ohnostroj"], "silvestr: fireworks when he is put on the table")
+    box = pg.locator(".vet-strach")
+    r.ok(G["strach"] in box.inner_text() and V["strach"]["jak"] in box.inner_text() and G["texty"]["vetStrachH"] in box.inner_text() and G["strachOtazka"] in box.inner_text(), "silvestr: his signs and the cat fear signs")
+    r.ok(box.locator("img").get_attribute("src") == f"images/veterina/{G['strachFoto']}.webp", "silvestr: his own photo")
+    for i, w in enumerate(G["strachSpatne"]):
+        box.locator(f"[data-option='strach-{i}']").click()
+        r.ok(w["text"] in box.inner_text() and w["proc"] in box.locator(".vet-fb").inner_text(), f"silvestr: why not frightened answer {i}")
+    box.locator("[data-option='spravne']").click()
+    r.ok(G["strachSpravne"]["proc"] in box.inner_text() and V["strach"]["doma"] in box.inner_text(), "silvestr: the loose towel and the note for home")
+    for v in V["vysetreni"]:
+        pg.click(f".vet-exam[data-exam='{v['id']}']")
+        r.ok(pg.locator(f"[data-nalez='{v['id']}'] .card-p").inner_text() == G["nalezy"].get(v["id"], V["nic"]), f"silvestr/{v['id']}: finding")
+    pg.click(".vet-s-vysetreni .quiz-next"); pg.wait_for_timeout(50)
+    q = pg.locator(".vet-s-coje")
+    r.ok(G["otazka"] in q.inner_text() and pg.locator(".vet-s-pomuze").count() == 0, "silvestr: what he needs, no diagnosis")
+    for i, w in enumerate(G["spatne"]):
+        q.locator(f"[data-option='spatne-{i}']").click()
+        r.ok(w["proc"] in q.locator(".vet-fb").inner_text(), f"silvestr: why not answer {i}")
+    q.locator("[data-option='potrebuje']").click(); pg.wait_for_timeout(50)
+    s5 = pg.locator(".vet-s-osetri")
+    r.ok(G["osetriNadpis"] in s5.inner_text(), "silvestr: Ošetři Silvestra")
+    s5.locator("[data-lecba='leky']").click(); s5.locator("[data-lek='lek-uklidneni']").click(); s5.locator(".vet-leky-zavrit").click()
+    r.ok(pg.locator(".vet-s-konec").count() == 0 and s5.locator(".vet-room-hint").inner_text() != G["texty"]["vetNepomuze"], "silvestr: calming medicine is right but not enough")
+    n = len(pg.evaluate("Veterina.zvuky.slice()"))
+    s5.locator("[data-lecba='mikrocip']").click(); pg.wait_for_timeout(50)
+    end = pg.locator(".vet-s-konec")
+    r.ok(end.count() == 1 and G["hotovo"] in end.inner_text() and G["pozor"] in end.inner_text() and G["konec"] in end.inner_text() and end.locator("a.part-link").count() == 0, "silvestr: end, Pozor!, Šťastný nový rok, no card link")
+    r.ok(pg.evaluate("Veterina.zvuky.slice()")[n:] == ["predeni-1"], "silvestr: purrs when treated")
+    pg.screenshot(path=shot("veterina-silvestr.png"), full_page=True)
+    pg.goto(url("/veterina/ordinace")); pg.goto(url("/veterina/ordinace/silvestr")); pg.wait_for_timeout(150)
+    pg.click(".vet-cat"); pg.wait_for_timeout(50); pg.locator(".vet-strach [data-option='spravne']").click()
+    pg.click(".vet-exam[data-exam='lupa']"); pg.click(".vet-s-vysetreni .quiz-next"); pg.locator(".vet-s-coje [data-option='potrebuje']").click()
+    pg.locator(".vet-s-osetri [data-lecba='mikrocip']").click(); pg.wait_for_timeout(50)
+    r.ok(pg.locator(".vet-s-konec").count() == 1, "silvestr: the microchip alone is enough")
 
     # Advent Sundays (#118): the wreath with one more candle and one tip per Sunday; the hidden address
     # „?datum=RRRR-MM-DD“ shows any day. The four Sundays before 25 December, also when 24 December is a Sunday.
@@ -341,6 +393,8 @@ with sync_playwright() as p:
     r.ok(ph.locator(".vet-prenosky").count() == 1 and ph.evaluate("document.documentElement.scrollWidth") <= 392, "phone: carriers fit the screen")
     ph.goto(url("/veterina/ordinace?datum=2026-12-20")); ph.wait_for_timeout(300)
     r.ok(ph.locator(".vet-advent").count() == 1 and ph.evaluate("document.documentElement.scrollWidth") <= 392, "phone: the Advent wreath fits the screen")
+    ph.goto(url("/veterina/ordinace?datum=2026-12-31")); ph.wait_for_timeout(300)
+    r.ok(ph.locator(".vet-silvestr").count() == 1 and ph.evaluate("document.documentElement.scrollWidth") <= 392, "phone: the New Year tile fits the screen")
     ph.screenshot(path=shot("veterina-prenosky-phone.png"))
     ph.goto(url("/veterina/ordinace/pepina")); ph.wait_for_timeout(300)
     ph.click(".vet-cat")
