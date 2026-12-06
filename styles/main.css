@@ -767,3 +767,32 @@ a.menu-card:active {
 .vet-silvestr:hover, .vet-silvestr:focus-visible { background: #d6ddf3; }
 .vet-stromecek { position: absolute; left: 2%; bottom: 6%; width: 11%; z-index: 1; pointer-events: none; }
 .vet-konec { font-weight: 700; }
+
+/* ===================== Na veterině: ranks, gifts, paw slots, stickers, thank-you card (#126) ===================== */
+.vet-kdo, .vet-hodnost, .vet-znovu { margin: 8px 0 12px; padding: 10px 14px; border: 2px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.vet-kdo .card-h { margin: 0 0 8px; }
+.vet-hodnost p { margin: 2px 0; }
+.vet-zmenit { border: 0; background: none; color: var(--accent); text-decoration: underline; font: inherit; cursor: pointer; padding: 4px; min-height: var(--tap); }
+.vet-darky { list-style: none; display: flex; width: fit-content; max-width: 100%; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; padding: 6px 10px; border-radius: var(--radius); background: var(--accent-soft); }
+.vet-darky img { width: 48px; height: 48px; display: block; }
+.vet-do-prekvapeni { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 12px; font-weight: 700; }
+.vet-sloty { display: inline-flex; gap: 4px; }
+.vet-slot { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 2px dashed var(--border); border-radius: 50%; font-size: 1.1rem; filter: grayscale(1); opacity: .35; }
+.vet-slot.is-full { border-style: solid; border-color: var(--accent); background: var(--accent-soft); filter: none; opacity: 1; }
+.vet-vsichni { padding: 10px 14px; border-radius: var(--radius); background: #e5f4e4; font-weight: 700; }
+.vet-nalepky { margin-top: 28px; }
+.vet-nalepky ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 0; }
+.vet-nalepka { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px; border: 2px dashed var(--border); border-radius: var(--radius); text-align: center; color: var(--muted); }
+.vet-nalepka .vet-nalepka-ikona { font-size: 2rem; filter: grayscale(1); opacity: .45; }
+.vet-nalepka.is-earned { border-style: solid; border-color: var(--accent); background: var(--surface); color: var(--text); }
+.vet-nalepka.is-earned .vet-nalepka-ikona { filter: none; opacity: 1; }
+.vet-nalepka-jak { font-size: .85rem; }
+.vet-znovu .quiz-actions { margin-top: 6px; }
+.vet-podekovani { margin: 12px 0; padding: 10px 14px; border-radius: var(--radius); background: var(--accent-soft); }
+.vet-podekovani .card-h { margin: 0 0 6px; }
+.vet-podekovani-row { display: flex; gap: 12px; align-items: center; }
+.vet-podekovani-row img { width: 72px; height: 72px; flex: none; }
+.vet-dik { margin: 0; font-style: italic; }
+.vet-dik-kdo { margin: 2px 0 0; color: var(--muted); }
+.vet-novy-darek, .vet-povyseni, .vet-nova-nalepka { margin: 6px 0 0; font-weight: 700; }
+.vet-nova-nalepka .vet-nalepka-ikona { font-size: 1.4rem; }

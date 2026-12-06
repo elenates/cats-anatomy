@@ -3,16 +3,18 @@ through: the story, every examination with its finding („Nic důležitého.“
 on only after an examination, „Co kočce je?“ with a why for each wrong card, „Co pomůže?“ with a why for each wrong
 treatment, the end with Pozor!, the link to the card and the next patient; the paw in the waiting room afterwards
 (only while the page is open); the dental X-ray with Ferda's X-ray finding; phone layout."""
-import os, sys
+import os, sys, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 
+def fmt(s, **v): return re.sub(r"\{(\w+)\}", lambda m: str(v[m.group(1)]), s)
 r = Run("veterina game")
 with sync_playwright() as p:
     b = browser(p); pg = r.watch(b.new_page(viewport={"width": 1280, "height": 900}))
     pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(300)
     V = pg.evaluate("ATLAS_DATA.veterina"); N = pg.evaluate("ATLAS_DATA.nemoci"); ui = pg.evaluate("ATLAS_DATA.ui")
     cards = {c["id"]: c for c in N["items"]}
+    Z0 = V["zvlastni"][0]; HRA = V["hra"]
     r.ok(pg.locator(".screen-title").inner_text() == ui["vetOrdinace"], "Ordinace title")
     r.ok(pg.locator("[data-pacient]").count() == 32 and pg.locator(".vet-tlapka").count() == 0, "32 patients, no paws yet")
     for c in V["pripady"]:
@@ -107,9 +109,10 @@ with sync_playwright() as p:
         if c["id"] == "ferda":
             r.ok(pg.locator("[data-nalez='rentgen'] .vet-nalez-obr").evaluate("i => i.naturalWidth > 0"), "ferda: dental X-ray with the X-ray finding")
             pg.screenshot(path=shot("veterina-pripad.png"), full_page=True)
-        if len(done) == 3:
+        if len(done) == 2:
             pg.click(".vet-s-konec a.quiz-secondary"); pg.wait_for_timeout(150)
-            r.ok(sorted(pg.eval_on_selector_all(".vet-pacient.is-cured", "els => els.map(e => e.dataset.pacient)")) == sorted(done) and pg.locator(".vet-tlapka").count() == 3, "paws on the treated cats")
+            r.ok(sorted(pg.eval_on_selector_all(".vet-pacient.is-cured", "els => els.map(e => e.dataset.pacient)")) == sorted(done) and pg.locator(".vet-tlapka").count() == 2, "paws on the treated cats")
+            r.ok(pg.locator(".vet-slot").count() == Z0["odemknout"] and pg.locator(".vet-slot.is-full").count() == 2 and "zbývá 1 kočka" in pg.locator(".vet-do-prekvapeni").inner_text(), "paw slots: one more cat to the surprise")
             pg.click(".vet-random"); pg.wait_for_timeout(150)
             h = pg.evaluate("location.hash").split("/")[-1]
             r.ok(h in [x["id"] for x in V["pripady"]] and h not in done, f"Náhodný pacient picks an untreated cat ({h})")
@@ -343,9 +346,64 @@ with sync_playwright() as p:
     pg.goto(url("/veterina/ordinace/macek")); pg.wait_for_timeout(200)
     pg.focus(".vet-cat"); pg.keyboard.press("Enter"); pg.wait_for_timeout(50)
     r.ok(pg.locator(".vet-room.is-on-table").count() == 1, "the keyboard puts the cat on the table")
-    # paws last only while the page is open
+    # #126: paws, rank, gifts and stickers are kept on the device
     pg.reload(); pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(200)
-    r.ok(pg.locator(".vet-tlapka").count() == 0, "paws are gone after a reload")
+    r.ok(pg.locator(".vet-pacient:not(.vet-prenoska) .vet-tlapka").count() == 32, "paws are kept after a reload")
+    TX = HRA["texty"]
+    r.ok(pg.locator(".vet-kdo").count() == 1 and TX["kdo"] in pg.locator(".vet-kdo").inner_text() and pg.locator(".vet-hodnost").count() == 0, "who is the vet: asked once")
+    r.ok("ošetřil/a" in pg.locator(".vet-intro").inner_text(), "before the choice the intro says ošetřil/a")
+    pg.click(".vet-kdo [data-forma='f']"); pg.wait_for_timeout(100)
+    hb = pg.locator(".vet-hodnost")
+    r.ok(hb.count() == 1 and "Hodnost: Primářka" in hb.inner_text() and "K hodnosti" not in hb.inner_text(), f"top rank, feminine ({hb.inner_text()})")
+    pg.click(".vet-zmenit"); pg.wait_for_timeout(100); pg.click(".vet-kdo [data-forma='m']"); pg.wait_for_timeout(100)
+    r.ok("Hodnost: Primář " in pg.locator(".vet-hodnost").inner_text() + " ", "the form can be changed")
+    r.ok("ošetřil," in pg.locator(".vet-intro").inner_text(), "the intro follows the form: ošetřil")
+    r.ok(pg.locator(".vet-darky img").count() == len(HRA["darky"]), "all gifts decorate the waiting room")
+    r.ok(pg.locator(".vet-vsichni").inner_text() == TX["vsichni"], "everyone cured")
+    st = pg.evaluate("Veterina.stav.nalepky")
+    for k in ("prvni", "pohotovost", "prevence", "zoo", "prenosky", "vsech", "vanoce", "silvestr"):
+        r.ok(st.get(k) is True, f"sticker {k} earned")
+    r.ok(pg.locator(".vet-nalepka").count() == len(HRA["nalepky"]) and pg.locator(".vet-nalepka.is-earned").count() == len(st), "the sticker board shows every sticker, earned ones in colour")
+    r.ok(all(n["jak"] in pg.locator(f"[data-nalepka='{n['id']}']").inner_text() for n in HRA["nalepky"] if n["id"] not in st), "a missing sticker says how to get it")
+    celkem = pg.evaluate("Veterina.stav.celkem")
+    pg.click(".vet-znovu-btn"); r.ok(TX["znovuOtazka"] in pg.locator(".vet-znovu").inner_text(), "Začít znovu asks first")
+    pg.click(".vet-znovu-ne"); pg.wait_for_timeout(100)
+    r.ok(pg.locator(".vet-pacient:not(.vet-prenoska) .vet-tlapka").count() == 32, "Ne, hrát dál keeps the paws")
+    pg.click(".vet-znovu-btn"); pg.click(".vet-znovu-ano"); pg.wait_for_timeout(150)
+    r.ok(pg.locator(".vet-tlapka").count() == 0 and pg.locator(".vet-prenosky").count() == 0 and pg.locator("[data-pacient='radza']").count() == 0, "a new round: no paws, no surprises")
+    r.ok(pg.evaluate("Veterina.stav.celkem") == celkem and pg.locator(".vet-darky img").count() == len(HRA["darky"]) and pg.locator(".vet-nalepka.is-earned").count() == len(st), "rank, gifts and stickers stay")
+    r.ok(pg.locator(".vet-slot").count() == Z0["odemknout"] and pg.locator(".vet-slot.is-full").count() == 0 and "zbývají 3 kočky" in pg.locator(".vet-do-prekvapeni").inner_text(), "paw slots from zero")
+    r.ok(pg.locator(".vet-znovu").count() == 0, "nothing to start again yet")
+    def felix(page):
+        page.goto(url("/veterina/ordinace")); page.goto(url("/veterina/ordinace/felix")); page.wait_for_timeout(150); page.click(".vet-cat"); page.wait_for_timeout(50)
+        page.click(".vet-exam[data-exam='stetoskop']"); page.click(".vet-s-vysetreni .quiz-next")
+        page.click(".vet-s-coje [data-option='preventivni-prohlidka']"); page.click(".vet-s-pomuze [data-option='lecba']"); page.wait_for_timeout(80)
+    felix(pg)
+    dk = HRA["podekovani"]["felix"]; pod = pg.locator(".vet-s-konec .vet-podekovani")
+    r.ok(pod.count() == 1 and dk["text"] in pod.inner_text() and dk["kdo"] in pod.inner_text() and pg.locator(".vet-novy-darek").count() == 0, "felix: thank-you card, gift already in the waiting room")
+    pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(150)
+    r.ok(pg.locator(".vet-slot.is-full").count() == 1 and "zbývají 2 kočky" in pg.locator(".vet-do-prekvapeni").inner_text() and pg.evaluate("Veterina.stav.celkem") == celkem + 1, "a cure in the new round counts again")
+    # A fresh device: the first cure brings a gift and the first sticker; the rank needs the form first
+    fresh = b.new_page(viewport={"width": 1280, "height": 900}); r.watch(fresh)
+    felix(fresh)
+    r.ok(fmt(TX["novyDarek"], x=HRA["darky"][dk["darek"]]) in fresh.locator(".vet-s-konec").inner_text(), "fresh: a new gift")
+    r.ok(fmt(TX["novaNalepka"], x="První pacient") in fresh.locator(".vet-s-konec").inner_text() and fresh.locator(".vet-povyseni").count() == 0, "fresh: the first sticker, no promotion")
+    fresh.screenshot(path=shot("veterina-podekovani.png"), full_page=True)
+    fresh.goto(url("/veterina/ordinace")); fresh.wait_for_timeout(150); fresh.click(".vet-kdo [data-forma='f']"); fresh.wait_for_timeout(100)
+    r.ok("ošetřila," in fresh.locator(".vet-intro").inner_text() and "/a" not in fresh.locator(".vet-intro").inner_text(), "fresh: the intro says ošetřila")
+    t = fresh.locator(".vet-hodnost").inner_text()
+    r.ok("Hodnost: Praktikantka · vyléčeno 1" in t and "K hodnosti Asistentka ti zbývá vyléčit 4 kočky." in t, f"fresh: rank and the next one ({t})")
+    r.ok(fresh.locator(".vet-darky img").count() == 1 and fresh.locator(".vet-nalepka.is-earned").count() == 1, "fresh: one gift, one sticker")
+    board = fresh.locator(".vet-nalepky").inner_text()
+    secret = [n for n in HRA["nalepky"] if n.get("tajna")]
+    r.ok(fresh.locator(".vet-nalepka.is-secret").count() == len(secret) and all(n["nazev"] not in board and n["jak"] not in board and n["ikona"] not in board for n in secret), "fresh: surprise stickers keep their secret")
+    r.ok(all(w not in board for w in ("Rádž", "Šum", "Fred", "Bublin", "Hvězdič", "Silvestr")), "fresh: the board names no surprise patient")
+    fresh.screenshot(path=shot("veterina-cekarna-hra.png"), full_page=True)
+    for i in range(4):   # four more cures → Asistentka, „Povýšení! Teď jsi asistentka.“
+        fresh.evaluate("delete Veterina.stav.kolo.felix")
+        felix(fresh)
+    r.ok(fmt(TX["povyseni"], h="asistentka") in fresh.locator(".vet-s-konec").inner_text(), "fresh: promotion, rank name in lowercase")
+    fresh.close()
 
 
     # Sounds (#113): sick cats meow on the table, frightened cats hiss, cured cats purr, healthy visits do not meow;
@@ -391,7 +449,7 @@ with sync_playwright() as p:
     ph = r.watch(b.new_page(viewport=VIEWPORTS["phone"]))
     ph.goto(url("/veterina/ordinace")); ph.wait_for_timeout(300)
     r.ok(ph.evaluate("document.documentElement.scrollWidth") <= 392, "phone waiting room: no sideways scroll")
-    ph.evaluate("Veterina.cured.radza = true"); ph.goto(url("/veterina/ordinace/mourek")); ph.goto(url("/veterina/ordinace")); ph.wait_for_timeout(800)
+    ph.evaluate("['mourek', 'micka', 'tygr', 'bella', 'smudla'].forEach(id => { Veterina.cured[id] = true; })"); ph.goto(url("/veterina/ordinace/mourek")); ph.goto(url("/veterina/ordinace")); ph.wait_for_timeout(800)
     r.ok(ph.locator(".vet-prenosky").count() == 1 and ph.evaluate("document.documentElement.scrollWidth") <= 392, "phone: carriers fit the screen")
     ph.goto(url("/veterina/ordinace?datum=2026-12-20")); ph.wait_for_timeout(300)
     r.ok(ph.locator(".vet-advent").count() == 1 and ph.evaluate("document.documentElement.scrollWidth") <= 392, "phone: the Advent wreath fits the screen")

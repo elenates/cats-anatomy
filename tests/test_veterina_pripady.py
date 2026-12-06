@@ -190,6 +190,7 @@ for n in H.NALEPKY:
         k = sum(1 for p in V.PRIPADY if badges.get(p["nemoc"]) == r["badge"])
         if str(k) not in n["jak"]: fails.append(f"sticker {n['id']}: says a different number than the {k} patients")
 if [h["od"] for h in H.HODNOSTI] != sorted(h["od"] for h in H.HODNOSTI) or H.HODNOSTI[0]["od"] != 0: fails.append("ranks must start at 0 and go up")
+if H.PREKVAPENI_PO["radza"] != V.ZVLASTNI[0]["odemknout"]: fails.append("Rádža: prekvapeniPo and odemknout differ")
 if H.HODNOSTI[-1]["od"] != len(V.PRIPADY): fails.append("the top rank should need as many cures as there are cats")
 for c in sorted(cards - used): fails.append(f"card {c} has no case")
 if len(set(fotos)) != len(fotos): fails.append("two cases share a patient photo")
