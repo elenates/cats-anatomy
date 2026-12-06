@@ -14,7 +14,8 @@ HODNOSTI = [
     dict(od=32, m="Primář", f="Primářka"),
 ]
 
-# Surprises: Rádža after this many cured cats in a round, the carriers after `prenosky` more.
+# Surprises: Rádža after this many cured cats in a round (the same number as `odemknout` in veterina_pripady.py),
+# the carriers after `prenosky` more.
 PREKVAPENI_PO = dict(radza=3, prenosky=2)
 
 # Gifts: own drawings in images/veterina/darky/<id>.svg (MIT, like the code).
@@ -74,17 +75,17 @@ PODEKOVANI = {
 
 # Stickers: id, name, how to get it (shown on a grey sticker until earned), rule for scripts/veterina.js.
 NALEPKY = [
-    dict(id="prvni", nazev="První pacient", jak="Vyleč první kočku.", pravidlo=dict(vyleceno=1)),
-    dict(id="pohotovost", nazev="Pohotovost!", jak="Vyleč všech 7 pacientů s kartičkou Pohotovost!", pravidlo=dict(badge="pohotovost")),
-    dict(id="klidna-ruka", nazev="Klidná ruka", jak="Třikrát správně zvol první krok u vystrašeného zvířete.", pravidlo=dict(strach=3)),
-    dict(id="prevence", nazev="Prevence", jak="Ošetři všech 5 zdravých návštěv (Fifinka, Felix, Liduška, Mína, Kryštof).", pravidlo=dict(badge="zdrava")),
-    dict(id="detektiv", nazev="Detektiv", jak="Desetkrát poznej nemoc napoprvé.", pravidlo=dict(napoprve=10)),
-    dict(id="zoo", nazev="Kamarád ze zoo", jak="Ošetři tygří mládě Rádžu.", pravidlo=dict(pacienti=["radza"])),
-    dict(id="prenosky", nazev="Obě přepravky", jak="Ošetři Šumu i Freda.", pravidlo=dict(pacienti=["suma", "fred"])),
-    dict(id="narozeniny", nazev="Narozeniny", jak="Otevři Bublininu krabici.", pravidlo=dict(pacienti=["bublina"])),
-    dict(id="vanoce", nazev="Vánoční pomoc", jak="Pomoz Hvězdičce.", pravidlo=dict(pacienti=["hvezdicka"])),
-    dict(id="silvestr", nazev="Silvestrovská odvaha", jak="Pomoz Silvestrovi.", pravidlo=dict(pacienti=["silvestr"])),
-    dict(id="vsech", nazev="Všech 32", jak="Vyleč všechny kočky v čekárně.", pravidlo=dict(vsechny=True)),
+    dict(id="prvni", ikona="🐾", nazev="První pacient", jak="Vyleč první kočku.", pravidlo=dict(vyleceno=1)),
+    dict(id="pohotovost", ikona="🚑", nazev="Pohotovost!", jak="Vyleč všech 7 pacientů s kartičkou Pohotovost!", pravidlo=dict(badge="pohotovost")),
+    dict(id="klidna-ruka", ikona="🤲", nazev="Klidná ruka", jak="Třikrát správně zvol první krok u vystrašeného zvířete.", pravidlo=dict(strach=3)),
+    dict(id="prevence", ikona="💉", nazev="Prevence", jak="Ošetři všech 5 zdravých návštěv (Fifinka, Felix, Liduška, Mína, Kryštof).", pravidlo=dict(badge="zdrava")),
+    dict(id="detektiv", ikona="🔍", nazev="Detektiv", jak="Desetkrát poznej nemoc napoprvé.", pravidlo=dict(napoprve=10)),
+    dict(id="zoo", ikona="🐯", nazev="Kamarád ze zoo", jak="Ošetři tygří mládě Rádžu.", pravidlo=dict(pacienti=["radza"])),
+    dict(id="prenosky", ikona="🧳", nazev="Obě přepravky", jak="Ošetři Šumu i Freda.", pravidlo=dict(pacienti=["suma", "fred"])),
+    dict(id="narozeniny", ikona="🎂", nazev="Narozeniny", jak="Otevři Bublininu krabici.", pravidlo=dict(pacienti=["bublina"])),
+    dict(id="vanoce", ikona="⭐", nazev="Vánoční pomoc", jak="Pomoz Hvězdičce.", pravidlo=dict(pacienti=["hvezdicka"])),
+    dict(id="silvestr", ikona="🎆", nazev="Silvestrovská odvaha", jak="Pomoz Silvestrovi.", pravidlo=dict(pacienti=["silvestr"])),
+    dict(id="vsech", ikona="🏆", nazev="Všech 32", jak="Vyleč všechny kočky v čekárně.", pravidlo=dict(vsechny=True)),
 ]
 
 # Screen texts. {h} = rank name, {n} = a number with its noun in the right form (see `tvary`).

@@ -484,7 +484,7 @@ ZVLASTNI = [dict(
     vim="Vím, co Rádža potřebuje →",
     osetriNadpis="Ošetři Rádžu",
     hotovo="Výborně! Rádža je očkovaný a má mikročip.",
-    odemknout=5,
+    odemknout=3,   # Lenka 2026-12-06 (#126): sooner, the count is now kept on the device
     # Rádža's own wording where the game otherwise says „kočka“ (#104): the strings in data/sections.js by key,
     # the frightened step's question and wrong answers
     texty=dict(
