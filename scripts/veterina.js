@@ -122,6 +122,8 @@
     return nove.map(function (x) { return el("p", { "class": "vet-nova-nalepka", role: "status" }, [el("span", { "class": "vet-nalepka-ikona", "aria-hidden": "true", text: x.ikona }),
       document.createTextNode(" " + fmt(T("novaNalepka"), { x: x.nazev }))]); });
   }
+  // „ošetřil/a“ → „ošetřil“ or „ošetřila“ once the child has chosen the form (Lenka, 2026-12-06)
+  function podleFormy(t) { return stav.forma ? String(t).replace(/(\S+?)l\/a\b/g, function (_, z) { return z + (stav.forma === "f" ? "la" : "l"); }) : t; }
   function prekreslit() { try { window.dispatchEvent(new HashChangeEvent("hashchange")); } catch (e) { location.reload(); } }
   function findCase(id) { return V().pripady.concat(V().zvlastni || [], V().prenosky || [], V().vanoce ? [V().vanoce] : [], V().silvestr ? [V().silvestr] : []).filter(function (p) { return p.id === id; })[0]; }
   // The surprise patients (#104): shown once enough cats are cured in this round (3 since #126).
@@ -242,7 +244,7 @@
     var rnd = el("button", { type: "button", "class": "quiz-open vet-random", text: "🎲 " + (ui.vetNahodny || "Náhodný pacient") });
     rnd.addEventListener("click", function () { goRandom(); });
     nodes.push(el("div", { "class": "screen-head" }, [el("h2", { "class": "vet-h", text: ui.vetCekarna || "Čekárna" }), rnd]));
-    nodes.push(el("p", { "class": "fig-note", text: ui.vetCekarnaIntro || "" }));
+    nodes.push(el("p", { "class": "fig-note vet-intro", text: podleFormy(ui.vetCekarnaIntro || "") }));
     cekarnaHra(nodes);
     surprises().forEach(function (z) {
       nodes.push(el("a", { "class": "vet-prekvapeni", href: "#/veterina/ordinace/" + z.id, "data-pacient": z.id }, [
