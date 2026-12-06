@@ -407,6 +407,13 @@ window.ATLAS_DATA.zdroje = {
       figures: [{ cs: "Pacient Kryštof", file: "images/veterina/pacienti/krystof.webp" }, { cs: "Pacient Kryštof na stole", file: "images/veterina/vyrezy/krystof.webp" }]
     },
     {
+      heading: "Dárky do čekárny (Na veterině)",
+      parts: [{ text: "Autor: projekt Kočičí tělo pod lupou. Vlastní kresby nakreslené přímo pro tuto aplikaci." }],
+      licence: [{ text: "Licence: MIT, stejně jako kód aplikace." }],
+      changes: [{ text: "Úpravy: žádné, jde o původní kresby." }],
+      figures: [{ cs: "Míček", file: "images/veterina/darky/micek.svg" }, { cs: "Plyšová myška", file: "images/veterina/darky/mys.svg" }, { cs: "Polštářek", file: "images/veterina/darky/polstarek.svg" }, { cs: "Škrabadlo", file: "images/veterina/darky/skrabadlo.svg" }, { cs: "Plyšová rybička", file: "images/veterina/darky/rybicka.svg" }, { cs: "Tunel", file: "images/veterina/darky/tunel.svg" }, { cs: "Pelíšek", file: "images/veterina/darky/pelisek.svg" }, { cs: "Kočičí tráva", file: "images/veterina/darky/trava.svg" }, { cs: "Obrázek od dětí", file: "images/veterina/darky/obrazek.svg" }, { cs: "Plyšový tygřík", file: "images/veterina/darky/tygrik.svg" }]
+    },
+    {
       heading: "Ikony nástrojů (Na veterině)",
       parts: [{ text: "Autor: projekt Kočičí tělo pod lupou. Vlastní kresby nakreslené přímo pro tuto aplikaci." }],
       licence: [{ text: "Licence: MIT, stejně jako kód aplikace." }],

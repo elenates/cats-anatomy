@@ -169,6 +169,28 @@ if G:
     if "zabal" in G["strachSpravne"]["text"]: fails.append("silvestr: the towel is a cover, never wrapping (vet)")
     if not os.path.exists(os.path.join(ROOT, "sounds", "veterina", "ohnostroj.mp3")): fails.append("silvestr: fireworks sound missing")
     pictures(G)
+# Game elements (#126): a thank-you line and a gift for every patient that can be cured; gifts have drawings; sticker rules point at real things
+import veterina_hra as H
+curable = [p["id"] for p in V.PRIPADY] + ["radza", "suma", "fred", V.VANOCE["id"], V.SILVESTR["id"]]
+for pid in curable:
+    t = H.PODEKOVANI.get(pid)
+    if not t: fails.append(f"{pid}: no thank-you line")
+    elif not t[0].strip() or not t[1].strip() or t[2] not in H.DARKY: fails.append(f"{pid}: thank-you needs who, text and a known gift")
+for pid in set(H.PODEKOVANI) - set(curable): fails.append(f"thank-you for unknown patient {pid}")
+for g in H.DARKY:
+    if not os.path.exists(os.path.join(ROOT, "images", "veterina", "darky", g + ".svg")): fails.append(f"gift {g}: no drawing")
+    if g not in {t[2] for t in H.PODEKOVANI.values()}: fails.append(f"gift {g} is never given")
+badges = {}
+for c in N.NEMOCI: badges[c["id"]] = c["badge"]
+for n in H.NALEPKY:
+    r = n["pravidlo"]
+    for pid in r.get("pacienti", []):
+        if pid not in curable + [V.NAROZENINY["id"]]: fails.append(f"sticker {n['id']}: unknown patient {pid}")
+    if "badge" in r:
+        k = sum(1 for p in V.PRIPADY if badges.get(p["nemoc"]) == r["badge"])
+        if str(k) not in n["jak"]: fails.append(f"sticker {n['id']}: says a different number than the {k} patients")
+if [h["od"] for h in H.HODNOSTI] != sorted(h["od"] for h in H.HODNOSTI) or H.HODNOSTI[0]["od"] != 0: fails.append("ranks must start at 0 and go up")
+if H.HODNOSTI[-1]["od"] != len(V.PRIPADY): fails.append("the top rank should need as many cures as there are cats")
 for c in sorted(cards - used): fails.append(f"card {c} has no case")
 if len(set(fotos)) != len(fotos): fails.append("two cases share a patient photo")
 print(f"veterina cases: {len(V.PRIPADY)} cases for {len(cards)} cards")

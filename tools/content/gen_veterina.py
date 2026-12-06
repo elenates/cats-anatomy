@@ -3,7 +3,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
-import nemoci_content as N, veterina_pripady as V
+import nemoci_content as N, veterina_pripady as V, veterina_hra as H
 # Known reference IDs: the ones in SOURCES and every ID already in sources/references.md.
 ids = {s[0] for s in N.SOURCES}
 for line in open(os.path.join(ROOT, "sources/references.md"), encoding="utf-8"):
@@ -109,6 +109,9 @@ L += ["  ],", "  narozeniny: " + js({**{k: v for k, v in B.items() if k not in (
       "  silvestr: " + js({**{k: v for k, v in V.SILVESTR.items() if k not in ("sources", "flags", "osetreni")},
                            "osetreni": V.SILVESTR["osetreni"][0], "osetreniNavic": V.SILVESTR["osetreni"][1], "refs": refs(V.SILVESTR["sources"])}) + ",",
       "  advent: " + js({**{k: v for k, v in A.items() if k not in ("tipy", "flags")},
-                         "tipy": [{**{k: v for k, v in x.items() if k != "sources"}, "refs": refs(x["sources"])} for x in A["tipy"]]}), "};", ""]
+                         "tipy": [{**{k: v for k, v in x.items() if k != "sources"}, "refs": refs(x["sources"])} for x in A["tipy"]]}) + ",",
+      "  hra: " + js(dict(hodnosti=H.HODNOSTI, prekvapeniPo=H.PREKVAPENI_PO, darky=H.DARKY,
+                          podekovani={k: dict(kdo=v[0], text=v[1], darek=v[2]) for k, v in H.PODEKOVANI.items()},
+                          nalepky=H.NALEPKY, texty=H.TEXTY)), "};", ""]
 open(os.path.join(ROOT, "data/veterina.js"), "w", encoding="utf-8").write("\n".join(L))
 print(len(N.NEMOCI), len(V.PRIPADY))
