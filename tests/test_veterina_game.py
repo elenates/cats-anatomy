@@ -288,6 +288,8 @@ with sync_playwright() as p:
     pg.click(".vet-exam[data-exam='lupa']"); pg.click(".vet-s-vysetreni .quiz-next"); pg.locator(".vet-s-coje [data-option='potrebuje']").click()
     pg.locator(".vet-s-osetri [data-lecba='mikrocip']").click(); pg.wait_for_timeout(50)
     r.ok(pg.locator(".vet-s-konec").count() == 1, "silvestr: the microchip alone is enough")
+    pg.click(".vet-dvere-cekarna"); pg.wait_for_timeout(150)
+    r.ok(pg.evaluate("location.hash") == "#/veterina/ordinace" and pg.locator(".vet-cekarna").count() >= 1, "the waiting-room door in the exam room goes back to the waiting room")
 
     # Advent Sundays (#118): the wreath with one more candle and one tip per Sunday; the hidden address
     # „?datum=RRRR-MM-DD“ shows any day. The four Sundays before 25 December, also when 24 December is a Sunday.
