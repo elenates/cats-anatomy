@@ -319,6 +319,8 @@
     var room = el("div", { "class": "vet-room", role: "group", "aria-label": ui.vetOrdinace || "Ordinace" });
     room.appendChild(el("img", { "class": "vet-room-bg", src: "images/veterina/ordinace.svg", alt: "" }));
     if (V().vanoce && p.id === V().vanoce.id) room.appendChild(el("img", { "class": "vet-stromecek", src: "images/veterina/stromecek.svg", alt: "" }));
+    // The whole waiting-room door goes back to the waiting room (Lenka's child test, 2026-12-06)
+    room.appendChild(el("a", { "class": "vet-dvere-cekarna", href: "#/veterina/ordinace", "aria-label": ui.vetDoCekarny || "Zpět do čekárny", title: ui.vetDoCekarny || "Zpět do čekárny" }));
     room.appendChild(el("span", { "class": "vet-room-label vet-l-cekarna", "aria-hidden": "true", text: ui.vetCekarna || "Čekárna" }));
     room.appendChild(el("span", { "class": "vet-room-label vet-l-rentgen", "aria-hidden": "true", text: ui.vetRentgenDvere || "Rentgen" }));
     var table = el("button", { type: "button", "class": "vet-table", "aria-label": ui.vetStul || "Vyšetřovací stůl" });
