@@ -96,11 +96,17 @@ The human pictures of *Kočka a člověk* are not edited in the editor: change t
 
 *Kočičí nemoci* has one card for each of 32 illnesses and visits. *Ordinace* is the vet game:
 
-- The waiting room shows the 32 patients and *Náhodný pacient*. A cured cat gets a paw mark until the page is closed; there are no points.
+- The waiting room shows the 32 patients and *Náhodný pacient*. A cured cat gets a paw mark.
 - In the exam room (`images/veterina/ordinace.svg`) the child puts the cut-out photo of the cat on the table (tap or drag) and examines it with the tools from the cabinet, the ultrasound trolley and the X-ray room.
 - Some cats are frightened. The child must notice the signs and choose a safe first step before the examination.
 - After the examinations come *Co kočce je?* and *Co pomůže?*. In *Ošetři kočku* the child uses every item the cat needs from the cabinet and the *Léky* drawer. Every wrong answer explains why.
-- After five cured cats, a surprise patient comes from the zoo: the tiger cub Rádža. Once Rádža is cured, two closed carriers appear and the child chooses which one to open: the lynx kitten Šuma or the ferret Fred. None of these surprises is ever picked by *Náhodný pacient*.
+- After three cured cats, a surprise patient comes from the zoo: the tiger cub Rádža. After two more, two closed carriers appear and the child chooses which one to open: the lynx kitten Šuma or the ferret Fred. Paw slots in the waiting room count down to the next surprise. None of these surprises is ever picked by *Náhodný pacient*.
+- Game elements (#126):
+  - The child chooses once whether the ranks are masculine or feminine (*Veterinář* or *Veterinářka*). The ranks are *Praktikant/ka*, *Asistent/ka*, *Veterinář/ka* and *Primář/ka*, by the number of cures over all rounds.
+  - After each cure the owner thanks the vet with a personal line and a small gift that then decorates the waiting room.
+  - *Moje nálepky* has 11 stickers. The surprise stickers show only *Tajná nálepka* until earned, so the board gives no surprise away.
+  - *Začít znovu* starts a new round: the paws and surprises reset, while the rank, stickers and gifts stay.
+- Progress is saved in the browser on this device (`localStorage`, key `vet-hra`): nothing is sent and no name is stored. Each device and browser keeps its own progress, so test on another device than the child's: the test addresses below earn real stickers.
 - Sounds play only after a tap: sick cats meow on the table, frightened cats hiss, cured cats purr; the tiger, the lynx and the ferret have their own sounds, and fireworks play for the New Year guest. A button in the exam room switches the sounds off, and the browser remembers the choice.
 - Some surprises show only on certain days, by the device clock:
   - 13–15 December: the birthday guest Bublina brings a cake in a box.
@@ -131,7 +137,7 @@ The human pictures of *Kočka a člověk* are not edited in the editor: change t
   `sources/image-licenses.md` (the 1901 figures are public domain; the cat photo in
   `images/vnejsi/` is CC BY-SA 3.0 by Von.grzanka, Wikimedia Commons; the organ drawing in
   `images/organy/` is CC BY-SA 3.0 by Persian Poet Gal, Surachit, Whidou and others, Wikimedia Commons; the patient photos in
-  `images/veterina/` come from Wikimedia Commons under their own free licences, and the exam room, the icons and the small drawings there (carrier, cake box, cake, tree)
+  `images/veterina/` come from Wikimedia Commons under their own free licences, and the exam room, the icons and the small drawings there (carrier, cake box, cake, tree, the gifts in `darky/`)
   are own drawings under MIT). **Sounds** in `sounds/` keep the status recorded in `sources/sound-licenses.md`
   (public domain, CC0, CC BY 4.0 or CC BY-SA, from Wikimedia Commons and Freesound).
 - **Text content** (Czech texts in `data/`): not covered by the MIT licence unless stated otherwise.
