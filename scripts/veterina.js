@@ -345,10 +345,10 @@
     if (!(H().hodnosti || []).length) return;
     nodes.push(el("section", { "class": "vet-nalepky", "aria-label": T("nalepkyH") }, [el("h2", { "class": "vet-h", text: T("nalepkyH") }),
       el("ul", null, (H().nalepky || []).map(function (x) {
-        var ma = !!stav.nalepky[x.id];
-        return el("li", { "class": "vet-nalepka" + (ma ? " is-earned" : ""), "data-nalepka": x.id }, [
-          el("span", { "class": "vet-nalepka-ikona", "aria-hidden": "true", text: x.ikona }), el("strong", { text: x.nazev }),
-          ma ? null : el("span", { "class": "vet-nalepka-jak", text: x.jak })]);
+        var ma = !!stav.nalepky[x.id], skryt = !ma && x.tajna;   // a surprise sticker keeps its secret until earned
+        return el("li", { "class": "vet-nalepka" + (ma ? " is-earned" : "") + (skryt ? " is-secret" : ""), "data-nalepka": x.id }, [
+          el("span", { "class": "vet-nalepka-ikona", "aria-hidden": "true", text: skryt ? "❓" : x.ikona }), el("strong", { text: skryt ? T("tajnaNazev") : x.nazev }),
+          ma ? null : el("span", { "class": "vet-nalepka-jak", text: skryt ? T("tajnaJak") : x.jak })]);
       }))]));
     if (!Object.keys(cured).length) return;
     var znovu = el("div", { "class": "vet-znovu" });

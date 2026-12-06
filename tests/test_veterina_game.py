@@ -391,6 +391,10 @@ with sync_playwright() as p:
     t = fresh.locator(".vet-hodnost").inner_text()
     r.ok("Hodnost: Praktikantka · vyléčeno 1" in t and "K hodnosti Asistentka ti zbývá vyléčit 4 kočky." in t, f"fresh: rank and the next one ({t})")
     r.ok(fresh.locator(".vet-darky img").count() == 1 and fresh.locator(".vet-nalepka.is-earned").count() == 1, "fresh: one gift, one sticker")
+    board = fresh.locator(".vet-nalepky").inner_text()
+    secret = [n for n in HRA["nalepky"] if n.get("tajna")]
+    r.ok(fresh.locator(".vet-nalepka.is-secret").count() == len(secret) and all(n["nazev"] not in board and n["jak"] not in board and n["ikona"] not in board for n in secret), "fresh: surprise stickers keep their secret")
+    r.ok(all(w not in board for w in ("Rádž", "Šum", "Fred", "Bublin", "Hvězdič", "Silvestr")), "fresh: the board names no surprise patient")
     fresh.screenshot(path=shot("veterina-cekarna-hra.png"), full_page=True)
     for i in range(4):   # four more cures → Asistentka, „Povýšení! Teď jsi asistentka.“
         fresh.evaluate("delete Veterina.stav.kolo.felix")
