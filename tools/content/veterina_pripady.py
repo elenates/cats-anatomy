@@ -158,7 +158,7 @@ PRIPADY = [
        pozor="Na popáleninu nikdy nedávej led!",
        flags=""),
   dict(id="starenka", foto="pacienti/starenka", nemoc="nemocne-ledviny", kocka="Stařenka, kočka, 15 let",
-       pribeh="Paní Kopecká přišla se Stařenkou a s vnučkou Ellou. „Stařenka je u nás už patnáct let, přišla k nám, když se narodila moje dcera. Poslední měsíce pořád pije z misky i z vázy s kytkami. Taky víc čůrá, záchod musíme čistit dvakrát častěji. Jí méně než dřív a hubne. Srst má neupravenou a matnou, jako by se přestala mýt. Sousedka má kocoura s cukrovkou, ten taky pořád pil, tak se bojím, že je to to samé. Stařenka nejradši spí v krabici od pomerančů u kamen a nikoho tam nepustí.“",
+       pribeh="Paní Kopecká přišla se Stařenkou a s vnučkou Ellou. „Stařenka je u nás už patnáct let, přišla k nám jako malé kotě. Poslední měsíce pořád pije z misky i z vázy s kytkami. Taky víc čůrá, záchod musíme čistit dvakrát častěji. Jí méně než dřív a hubne. Srst má neupravenou a matnou, jako by se přestala mýt. Sousedka má kocoura s cukrovkou, ten taky pořád pil, tak se bojím, že je to to samé. Stařenka nejradši spí v krabici od pomerančů u kamen a nikoho tam nepustí.“",
        nalezy={"vaha": "Stařenka zhubla.",
                "krevni-test": "V krvi je víc odpadních látek, než má být.",
                "test-moci": "Moč je řídká skoro jako voda."},

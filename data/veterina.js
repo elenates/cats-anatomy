@@ -302,7 +302,7 @@ window.ATLAS_DATA.veterina = {
       kocka: "Stařenka, kočka, 15 let",
       foto: "pacienti/starenka",
       nemoc: "nemocne-ledviny",
-      pribeh: "Paní Kopecká přišla se Stařenkou a s vnučkou Ellou. „Stařenka je u nás už patnáct let, přišla k nám, když se narodila moje dcera. Poslední měsíce pořád pije z misky i z vázy s kytkami. Taky víc čůrá, záchod musíme čistit dvakrát častěji. Jí méně než dřív a hubne. Srst má neupravenou a matnou, jako by se přestala mýt. Sousedka má kocoura s cukrovkou, ten taky pořád pil, tak se bojím, že je to to samé. Stařenka nejradši spí v krabici od pomerančů u kamen a nikoho tam nepustí.“",
+      pribeh: "Paní Kopecká přišla se Stařenkou a s vnučkou Ellou. „Stařenka je u nás už patnáct let, přišla k nám jako malé kotě. Poslední měsíce pořád pije z misky i z vázy s kytkami. Taky víc čůrá, záchod musíme čistit dvakrát častěji. Jí méně než dřív a hubne. Srst má neupravenou a matnou, jako by se přestala mýt. Sousedka má kocoura s cukrovkou, ten taky pořád pil, tak se bojím, že je to to samé. Stařenka nejradši spí v krabici od pomerančů u kamen a nikoho tam nepustí.“",
       nalezy: {"vaha": "Stařenka zhubla.", "krevni-test": "V krvi je víc odpadních látek, než má být.", "test-moci": "Moč je řídká skoro jako voda."},
       moznosti: ["nemocne-ledviny", "stitna-zlaza", "cukrovka"],
       proc: {"stitna-zlaza": "Při zrychlené štítné žláze kočka často hodně jí a hubne. Stařenka ale jí méně a v krvi má víc odpadních látek.", "cukrovka": "Při cukrovce bývá v krvi a často i v moči moc cukru. Stařenka má v krvi odpadní látky a moč řídkou jako voda."},
