@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<!-- Own drawing for Kočičí tělo pod lupou (MIT): a cat paw under a magnifying glass -->
+<rect width="64" height="64" rx="14" fill="#b5562a"/>
+<line x1="40" y1="40" x2="56" y2="56" stroke="#fbf7f0" stroke-width="8" stroke-linecap="round"/>
+<circle cx="27" cy="27" r="20" fill="#fbf7f0"/>
+<circle cx="27" cy="27" r="20" fill="none" stroke="#2b2420" stroke-width="3"/>
+<g fill="#2b2420">
+  <ellipse cx="27" cy="33" rx="8" ry="6.5"/>
+  <ellipse cx="17.5" cy="25" rx="3.2" ry="4"/>
+  <ellipse cx="23.5" cy="19.5" rx="3.2" ry="4"/>
+  <ellipse cx="30.5" cy="19.5" rx="3.2" ry="4"/>
+  <ellipse cx="36.5" cy="25" rx="3.2" ry="4"/>
+</g>
+</svg>

@@ -36,6 +36,7 @@ No installation, no build step, no server.
 ```
 cats-anatomy/
 ├── index.html              # app entry point (open this)
+├── favicon.svg             # site icon (own drawing, MIT); favicon-32.png and apple-touch-icon.png are PNG copies
 ├── styles/main.css         # all styles, tablet-first
 ├── scripts/
 │   ├── app.js              # hash routing, menu and section rendering; part and close-up screens
