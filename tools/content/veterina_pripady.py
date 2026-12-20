@@ -671,3 +671,138 @@ SILVESTR = dict(
     sources="CP-FIREWORKS-SIGNS (signs of cats stressed by fireworks: hiding, eating or drinking less, fearful body language); PDSA-FIREWORKS (cats: cowering and hiding, trying to run away, refusing to eat, big pupils); VCA-FEARFREE (immediate stress response: increased heart rate; dilated pupils, hiding); CP-FIREWORKS (keep cats inside; spooked cats flee through a forgotten open window; microchip details up to date); BATTERSEA-FIREWORKS (close all doors, windows and block off cat flaps; a safe hiding place; keep cats indoors at night); PETMD-FIREWORKS (hiding reduces fear and stress; confining a cat to one room can increase anxiety; vet-prescribed medication); CATSTER-FIREWORKS (do not pull a hiding cat out); VCA-FIREWORKS (a vet can prescribe anti-anxiety medication, started before the bangs begin); AAHA-FELINE (let the cat hide partially under a towel)",
     flags="Vet view (Lenka, 2026-11-29): fast heartbeat and dilated pupils fit acute fear; calming medicine optional, never a required choice (discussed and tried before New Year's Eve, not improvised); a microchip with up-to-date details is right after a previous escape (it identifies a lost cat, it does not prevent escape); the towel is a loose cover to hide under, never wrapping or restraint; the cat chooses his own safe hiding spot (not shut in a room if that adds stress).",
 )
+
+
+# New surprise patients (#131, Lenka 2026-12-20): one surprise at a time over the round (the order and spacing are in
+# veterina_hra.PREKVAPENI); like Rádža, no illness card, one question „Co … potřebuje?“. Texts proofread by Lenka with
+# the vet's view (2026-12-20, final wording the same evening). `texty` holds each patient's own wording where the game otherwise says „kočka“.
+def _texty(akuz, nom, mn=False, rod="m"):
+    """The exam-room strings for one patient: akuz = accusative („Bodlinku“), nom = nominative („Bodlinka“)."""
+    potrebuje = "potřebují" if mn else "potřebuje"
+    osetreny = "ošetřená" if mn else {"m": "ošetřený", "f": "ošetřená"}[rod]
+    jsou = "jsou" if mn else "je"
+    t = dict(
+        vetNastroje=f"Vezmi si nástroj ze skříňky a vyšetři {akuz}. Ultrazvuk najdeš na vozíku, na rentgen {'je' if mn else ('ho' if rod == 'm' else 'ji')} odneseš dveřmi vpravo. Můžeš {'je' if mn else ('ho' if rod == 'm' else 'ji')} vyšetřit, kolikrát chceš.",
+        vetLecbaPolice=f"Tyhle věci slouží k ošetření. Nejdřív zjisti, co {nom} {potrebuje}.",
+        vetPolozit=f"Položit {akuz} na stůl",
+        vetOsetriIntro=f"Vezmi ze skříňky všechno, co {nom} {potrebuje}, a použij to klepnutím.",
+        vetNepomuze=f"Tohle teď {nom} {'nepotřebují' if mn else 'nepotřebuje'}.",
+        vetOsetrenaHotovo=f"Hotovo, {nom} {jsou} {osetreny}.",
+        vetLekyH=f"Léky: vyber, jaký lék {nom} {potrebuje}",
+    )
+    return t
+
+def _strach(nom, rod="m"):
+    ho = "ho" if rod == "m" else "ji"
+    return dict(vetStrachH=f"Pozor, {nom} se bojí!", vetStrachHint=f"{nom} se bojí. Než {ho} vyšetříš, rozhodni, co uděláš jako první.")
+
+NOVA_PREKVAPENI = [
+    dict(
+        id="bodlinka", jmeno="Bodlinka", kocka="Bodlinka, ježek západní", foto="pacienti/bodlinka",
+        pribeh="Pan Sýkora přinesl v krabici ježka. „Našel jsem ji dnes odpoledne na zahradě, jak chodí po sněhu. Ježci přece v zimě spí! Je taková malá. Dal bych jí misku mléka, ale nevím, jestli můžu.“",
+        nalezy={"vaha": "Bodlinka váží jen 380 gramů. Na přezimování v přírodě je to málo.",
+                "lupa": "Je hubená a slabá, jinak bez zranění."},
+        otazka="Co Bodlinka potřebuje?",
+        potrebuje=dict(text="Teplo, krmení a záchrannou stanici, kde přezimuje.",
+                       proc="Ježek s tak malou váhou má jen malou šanci zimu přežít. V záchranné stanici mu pomohou zesílit a bezpečně přezimovat."),
+        spatne=[dict(text="Misku mléka.", proc="Ježkům nedávej mléko, může jim způsobit průjem. Nabídni jim vodu."),
+                dict(text="Odnést ji zpátky do sněhu, ať spí.", proc="Ježek s tak malou váhou nemá dost tuku, aby zimu v přírodě přečkal.")],
+        osetreni=(["dieta"], []),
+        pozor="Ježek, kterého najdeš venku ve dne, může potřebovat pomoc. Zavolej do záchranné stanice. A nikdy mu nedávej mléko.",
+        naStul="Polož Bodlinku na vyšetřovací stůl: klepni na ni nebo ji přetáhni.",
+        vim="Vím, co Bodlinka potřebuje →", osetriNadpis="Ošetři Bodlinku",
+        hotovo="Výborně! Bodlinka je v teple, dostala najíst a brzy ji odvezou do záchranné stanice.",
+        texty=_texty("Bodlinku", "Bodlinka", rod="f"), vysetreniCs=dict(lupa="Prohlédnout Bodlinku"),
+        sources="ZOO-OSTRAVA-JEZEK (to overwinter a hedgehog needs at least 600–700 g; under 400 g at the end of October or under 600 g in November it needs human help); NOVA-JEZEK-DEN (a hedgehog out in the daytime almost always needs help); HEDGEHOGSTREET-FOOD (hedgehogs are lactose intolerant, no milk; meat-based cat food and water); PRAHA-STANICE-JEZCI (hedgehogs have intestinal and lung parasites)",
+        flags="Vet view (Lenka, 2026-12-20): no single weight guarantees survival or failure, so the texts say „small chance“; deworming is not automatic (by the vet's assessment and a faecal test), so only Speciální krmení is required; daytime activity alone is not an infallible test; release in spring only if healthy.",
+    ),
+    dict(
+        id="kotata", jmeno="Koťata", kocka="Koťata v krabici, asi 4 týdny", foto="pacienti/kotata", mn=True,
+        pribeh="Slečna Veronika přinesla krabici, ve které pípají tři koťata. „Někdo je nechal v krabici u popelnic. Čekala jsem několik hodin, jestli se pro ně nevrátí kočka, ale nepřišla. Jsou studená a pořád pláčou. Doma mám kravské mléko, můžu jim ho dát?“",
+        nalezy={"vaha": "Každé kotě váží asi 400 gramů. Je jim asi 4 týdny.",
+                "teplomer": "Koťata jsou prochladlá.",
+                "hrebinek": "Koťata mají blechy."},
+        otazka="Co koťata potřebují?",
+        potrebuje=dict(text="Nejdřív zahřát, potom krmit speciálním mlékem pro koťata a opatrně je zbavit blech. Pak jim najít domov.",
+                       proc="Prochladlá koťata se nesmějí krmit. Až se zahřejí, dostanou speciální mléko pro koťata a blechy jim opatrně vyčešeš hřebínkem."),
+        spatne=[dict(text="Kravské mléko.", proc="Kravské mléko není pro koťata vhodné. Může jim způsobit průjem a nedodá jim vše, co potřebují."),
+                dict(text="Hned je nakrmit, i když jsou studená.", proc="Studené kotě se nesmí krmit. Nejdřív se musí zahřát.")],
+        osetreni=(["dieta", "hrebinek"], []),
+        pozor="Když najdeš koťata a nehrozí jim nebezpečí, nejdřív z dálky pozoruj, jestli se pro ně máma nevrátí. Nikdy jim nedávej kravské mléko.",
+        naStul="Polož koťata na vyšetřovací stůl: klepni na ně nebo je přetáhni.",
+        vim="Vím, co koťata potřebují →", osetriNadpis="Ošetři koťata",
+        hotovo="Výborně! Koťata jsou v teple, napitá a bez blech.",
+        texty=_texty("koťata", "koťata", mn=True), vysetreniCs=dict(lupa="Prohlédnout koťata"),
+        sources="HSUS-KITTENS (give the mother time; never feed cow's milk; don't feed cold kittens); BESTFRIENDS-KITTENS (cow's milk can cause life-threatening diarrhoea; only kitten formula); CATS-COM-KITTEN (give the mother 3–4 hours to return)",
+        flags="Vet view (Lenka, 2026-12-20): no routine flea product at 4 weeks and about 400 g (age and weight limits), gentle flea-combing instead; no bathing of cold kittens; kitten milk only after warming.",
+    ),
+    dict(
+        id="punta", jmeno="Punťa", kocka="Punťa, jack russell teriér, 3 roky, 7 kg", foto="pacienti/punta",
+        pribeh="Pan Kratochvíl přiběhl s Punťou v náručí. „Punťa snědl skoro celý adventní kalendář! Bylo v něm asi sto gramů mléčné čokolády! Stalo se to před půl hodinou. Zatím vypadá úplně normálně. Nepočkáme do rána, jestli mu nebude špatně?“",
+        nalezy={"stetoskop": "Srdce mu bije normálně.", "lupa": "Je čilý a zatím bez potíží."},
+        otazka="Co Punťa potřebuje?",
+        potrebuje=dict(text="Hned k veterináři, který rozhodne, jestli může vyvolat zvracení a jak zabránit vstřebání čokolády.",
+                       proc="Škodlivé látky z čokolády se vstřebávají postupně. Když ji Punťa brzy vyzvrací, dostane se jich do těla méně."),
+        spatne=[dict(text="Počkat do rána, jestli mu nebude špatně.", proc="Potíže můžou přijít až za několik hodin. Pak už je pozdě čokoládu vyzvracet."),
+                dict(text="Doma mu vyvolat zvracení.", proc="To smí jen veterinář. Doma by se Punťovi mohlo ublížit.")],
+        osetreni=(["injekce"], []),
+        pozor="Čokoláda je pro psy jedovatá. Čím je tmavší a hořčí, tím je nebezpečnější. Sladkosti a adventní kalendáře dávej vždycky tam, kam pes nedosáhne.",
+        naStul="Polož Punťu na vyšetřovací stůl: klepni na něj nebo ho přetáhni.",
+        vim="Vím, co Punťa potřebuje →", osetriNadpis="Ošetři Punťu",
+        hotovo="Výborně! Punťa čokoládu vyzvracel. Teď zůstane chvíli na veterině pod dohledem.",
+        texty=_texty("Punťu", "Punťa"), vysetreniCs=dict(lupa="Prohlédnout Punťu"),
+        sources="CORNELL-CHOCOLATE (dogs cannot metabolise chocolate like people; darker, more bitter chocolate is more toxic; contact a vet immediately); MSD-CHOCOLATE (emesis induction in patients that remain clinically normal; activated charcoal weighed case by case); WSU-CHOCOLATE (common around Christmas; signs may last 24–72 hours)",
+        flags="Vet view (Lenka, 2026-12-20): findings normal (a clinically normal dog shortly after eating it), the vet decides about inducing vomiting; activated charcoal not a fixed item; amount stated (about 100 g milk chocolate for a 7 kg dog, about 33 mg/kg by the MSD average of 2.3 mg/g: above the mild-sign threshold, signs often only after several hours); never wait until morning or induce vomiting at home.",
+    ),
+    dict(
+        id="sova", jmeno="Sova", kocka="Puštík obecný (sova)", foto="pacienti/sova", rod="f",
+        pribeh="Paní Dušková přinesla krabici s dírkami. „Ležela u silnice a nemohla vzlétnout, jedno křídlo jí visí. Zabalila jsem ji do ručníku. Chtěla jsem jí dát najíst, ale bála jsem se.“",
+        nalezy={"lupa": "Křídlo visí dolů a sova ho nedokáže složit.", "rentgen": "Má zlomenou kost v křídle."},
+        otazka="Co sova potřebuje?",
+        potrebuje=dict(text="Znehybnit křídlo, podat lék proti bolesti a převézt sovu do záchranné stanice, kde se zotaví a znovu se naučí létat.",
+                       proc="Křídlo musí zůstat v klidu, aby se kost zahojila. Obvaz přikládá veterinář."),
+        spatne=[dict(text="Nechat si ji doma jako mazlíčka.", proc="Sova je divoké a chráněné zvíře. Až se uzdraví, musí zpátky do přírody."),
+                dict(text="Hned ji nakrmit.", proc="Zraněnou sovu nikdy nekrm. Co a kdy může jíst, rozhodne odborník.")],
+        strach="Sova klape zobákem a má ostré drápy.",
+        strachSpravne=dict(text="Ustoupíš, necháš ji v klidu a zavoláš veterináře.", proc="Vystrašená sova se brání zobákem a drápy. Ošetřuje ji jen zkušený veterinář."),
+        strachOtazka="Sova se bojí. Co uděláš jako první?",
+        strachSpatne=[dict(text="Vezmeš ji do rukou a pohladíš ji.", proc="Divoký pták se dotyku bojí. Může tě zranit drápy."),
+                      dict(text="Zkusíš jí roztáhnout křídlo.", proc="Zlomené křídlo by ji hodně bolelo. Vyšetří ho jen veterinář.")],
+        strachFoto="pacienti/sova",
+        osetreni=(["obvaz", "lek-proti-bolesti"], []),
+        pozor="Když najdeš zraněného ptáka, dej ho do krabice s větracími otvory a polož ji na tmavé a klidné místo. Zavolej záchrannou stanici. Nekrm ho a nedávej mu pít.",
+        naStul="Polož sovu na vyšetřovací stůl: klepni na ni nebo ji přetáhni.",
+        vim="Vím, co sova potřebuje →", osetriNadpis="Ošetři sovu",
+        hotovo="Výborně! Sova má křídlo zpevněné obvazem a odvezou ji do záchranné stanice.",
+        texty={**_texty("sovu", "sova", rod="f"), **_strach("Sova", "f")}, vysetreniCs=dict(lupa="Prohlédnout sovu"),
+        sources="UCDAVIS-RAPTOR (never feed an injured raptor; a warm, dark, quiet place); PDSA-WILDLIFE (a box with air holes, a towel over it to keep it dark); WILDLIFETRUSTS-BIRD (note exactly where it was found, the goal is release in the right place); TUFTS-RAPTOR (gloves; a warm, dark, quiet place)",
+        flags="Vet view (Lenka, 2026-12-20): a light bandage holding the wing against the body and pain relief fit a simplified fracture case (some fractures need splinting or surgery); the vet applies them, not the child; the frightened owl: step back, leave it alone and call the vet.",
+    ),
+    dict(
+        id="aja", jmeno="Ája", kocka="Ája, irbis, 8 týdnů", foto="pacienti/aja", rod="f",
+        pribeh="Ošetřovatel pan Hora přivezl ze zoo malou irbisici. „Ája se narodila před osmi týdny. Je to její první prohlídka. Máma Sněženka ji pořád olizuje, Ája je zdravá a čilá.“",
+        nalezy={"vaha": "Ája váží asi 3,5 kilogramu.",
+                "lupa": "Má hustou srst, široké tlapky a dlouhý chlupatý ocas. Ocasem si v horách pomáhá udržet rovnováhu a v zimě si ho omotá kolem těla jako šálu."},
+        otazka="Co Ája potřebuje?",
+        potrebuje=dict(text="Očkování, odčervení a mikročip.", proc="Mikročip je malinký čip pod kůží, podle kterého Áju v zoo vždycky poznají."),
+        spatne=[dict(text="Vzít si ji domů jako koťátko.", proc="Irbis je divoká šelma. Patří do péče zkušených ošetřovatelů a veterinářů."),
+                dict(text="Oddělit ji od mámy a krmit ji kravským mlékem.", proc="Ája je ještě malé mládě. Potřebuje mámu, která se o ni stará.")],
+        strach="Ája prská a ohání se tlapkou.",
+        strachSpravne=dict(text="Necháš Áju v klidu, odstoupíš od ní a zavoláš veterináře a ošetřovatele.",
+                           proc="I malý irbis má ostré zuby a drápy. Vystrašenou šelmu drží a vyšetřují jen veterinář a ošetřovatelé ze zoo."),
+        strachOtazka="Ája se bojí. Co uděláš jako první?",
+        strachSpatne=[dict(text="Rychle ji chytíš a pevně podržíš.", proc="Prudké pohyby a hrubé držení Áju vystraší ještě víc. Může kousnout nebo škrábnout."),
+                      dict(text="Pohladíš ji po bříšku, aby se uklidnila.", proc="Ája, která prská, nechce, aby se jí někdo dotýkal. Dej jí prostor.")],
+        strachFoto="pacienti/aja",
+        osetreni=(["injekce", "lek-proti-cervum", "mikrocip"], []),
+        pozor="Mládě irbise vypadá jako chlupatá kočka, ale je to divoká šelma. O irbisy se smějí starat jen vyškolení ošetřovatelé a veterináři.",
+        naStul="Polož Áju na vyšetřovací stůl: klepni na ni nebo ji přetáhni.",
+        vim="Vím, co Ája potřebuje →", osetriNadpis="Ošetři Áju",
+        hotovo="Výborně! Ája je očkovaná, odčervená a má mikročip.",
+        texty={**_texty("Áju", "Ája", rod="f"), **_strach("Ája", "f")}, vysetreniCs=dict(lupa="Prohlédnout Áju"),
+        sources="SLT-PHYSICAL (extra large paws like snow shoes; the extra long tail helps balance and gives warmth wrapped around the body); RZSS-SNOW-LEOPARD (first routine health check at eight weeks: weighed about 3.5 kg, eyes and teeth examined, first vaccinations, wormed and microchipped); CHESTER-SNOW-LEOPARD (at eight weeks the first of two health checks: examined, sexed, weighed and vaccinated)",
+        flags="Vet view (Lenka, 2026-12-20): vaccination, deworming and microchip fit an 8-week first check; the frightened cub is never handled like a pet cat: step back and call the vet and keepers.",
+    ),
+]
+for _p in NOVA_PREKVAPENI:
+    _p["osetreni"], _p["osetreniNavic"] = _p["osetreni"]
