@@ -738,7 +738,7 @@ NOVA_PREKVAPENI = [
     ),
     dict(
         id="punta", jmeno="Punťa", kocka="Punťa, jack russell teriér, 3 roky, 7 kg", foto="pacienti/punta",
-        pribeh="Pan Kratochvíl přiběhl s Punťou v náručí. „Punťa snědl skoro celý adventní kalendář, bylo v něm asi sto gramů mléčné čokolády! Stalo se to před půl hodinou. Zatím vypadá úplně normálně. Nepočkáme do rána, jestli mu nebude špatně?“",
+        pribeh="Pan Kratochvíl přiběhl s Punťou v náručí. „Punťa snědl z adventního kalendáře všechny čokoládky, dohromady asi 100 gramů mléčné čokolády! Stalo se to před půl hodinou. Zatím vypadá úplně normálně. Nepočkáme do rána, jestli mu nebude špatně?“",
         nalezy={"stetoskop": "Srdce mu bije normálně.", "lupa": "Je čilý a zatím bez potíží."},
         otazka="Co Punťa potřebuje?",
         potrebuje=dict(text="Hned k veterináři, který rozhodne, jestli může vyvolat zvracení a jak zabránit vstřebání čokolády.",
@@ -752,7 +752,7 @@ NOVA_PREKVAPENI = [
         hotovo="Výborně! Punťa čokoládu vyzvracel. Teď chvíli zůstane pod dohledem.",
         texty=_texty("Punťu", "Punťa"), vysetreniCs=dict(lupa="Prohlédnout Punťu"),
         sources="CORNELL-CHOCOLATE (dogs cannot metabolise chocolate like people; darker, more bitter chocolate is more toxic; contact a vet immediately); MSD-CHOCOLATE (emesis induction in patients that remain clinically normal; activated charcoal weighed case by case); WSU-CHOCOLATE (common around Christmas; signs may last 24–72 hours)",
-        flags="Vet view (Lenka, 2026-12-20): findings normal (a clinically normal dog shortly after eating it), the vet decides about inducing vomiting; activated charcoal not a fixed item; amount stated (about 100 g milk chocolate for a 7 kg dog); never wait until morning or induce vomiting at home.",
+        flags="Vet view (Lenka, 2026-12-20): findings normal (a clinically normal dog shortly after eating it), the vet decides about inducing vomiting; activated charcoal not a fixed item; amount stated (about 100 g milk chocolate for a 7 kg dog, about 33 mg/kg by the MSD average of 2.3 mg/g: above the mild-sign threshold, signs often only after several hours); never wait until morning or induce vomiting at home.",
     ),
     dict(
         id="sova", jmeno="Sova", kocka="Puštík obecný (sova)", foto="pacienti/sova", rod="f",
