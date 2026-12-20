@@ -18,6 +18,10 @@ HODNOSTI = [
 # the carriers after `prenosky` more.
 PREKVAPENI_PO = dict(radza=3, prenosky=2)
 
+# One surprise at a time over the round (#131, Lenka 2026-12-20): after this many cured cats in the round, the next one.
+# "prenoska" = a closed carrier with Šuma or Fred inside (the child does not know which). Screen in stage 3.
+PREKVAPENI = [(3, "radza"), (7, "prenoska"), (11, "bodlinka"), (15, "prenoska"), (19, "kotata"), (23, "punta"), (27, "sova"), (31, "aja")]
+
 # Gifts: own drawings in images/veterina/darky/<id>.svg (MIT, like the code).
 DARKY = {
     "micek": "míček",
@@ -70,6 +74,12 @@ PODEKOVANI = {
     "suma": ("Pan Kubát", "Děkuju! Šuma se vrátí do stanice. Doufáme, že se jednou, až vyroste, bude moct vrátit do šumavských lesů.", "obrazek"),
     "fred": ("Pan Novák", "Děkuju! Freda budu víc česat, aby nespolykal tolik chlupů.", "tunel"),
     "hvezdicka": ("Terezka", "Děkuju, že jste Hvězdičce na Štědrý den pomohli! Lametu jsme ze stromečku sundali.", "rybicka"),
+    # New surprise patients (#131), Lenka's wording 2026-12-20
+    "bodlinka": ("Pan Sýkora", "Děkuju! Bodlinka teď přezimuje v záchranné stanici. Pokud bude na jaře zdravá, vrátíme ji na naši zahradu.", "obrazek"),
+    "kotata": ("Slečna Veronika", "Děkuju! Koťata u mě zůstanou, dokud nebudou dost velká na adopci. Pak jim s útulkem najdeme hodné rodiny.", "mys"),
+    "punta": ("Pan Kratochvíl", "Děkuju! Adventní kalendář teď visí vysoko na skříni.", "micek"),
+    "sova": ("Paní Dušková", "Děkuju! Až se sova uzdraví, vypustí ji zpátky do přírody poblíž místa, kde jsem ji našla.", "obrazek"),
+    "aja": ("Pan Hora", "Děkujeme! Ája je zdravá a teď může zpátky za mámou Sněženkou.", "polstarek"),
     "silvestr": ("Majitel Silvestra", "Děkujeme! Okna budou zavřená a Silvestr bude mít za pračkou klid. A kdyby se přece jen ztratil, díky čipu nás může někdo kontaktovat.", "tunel"),
 }
 
@@ -98,7 +108,8 @@ TEXTY = dict(
     kDalsi="K hodnosti {h} ti zbývá vyléčit {n}.",   # „vyléčit 1 kočku / 2 kočky / 5 koček“
     povyseni="Povýšení! Teď jsi {h}.",                # rank name in lowercase inside the sentence (Lenka)
     doPrekvapeni="Do překvapení {zbyva} {n}.",        # „zbývá 1 kočka / zbývají 2 kočky / zbývá 5 koček“
-    vsichni="Všichni pacienti v čekárně jsou ošetření! Můžeš začít znovu.",
+    vsichni="Všichni pacienti v čekárně jsou ošetřeni! Můžeš začít znovu.",   # „ošetřeni“ (Lenka, 2026-12-20)
+    finale="Všichni pacienti jsou ošetřeni! Vytiskni si diplom.", diplomH="Diplom", diplomM="Veterinář roku", diplomF="Veterinářka roku", diplomZa="za ošetření všech pacientů v ordinaci",
     znovu="Začít znovu",
     znovuOtazka="Opravdu začít znovu? Tlapky a překvapení se vymažou. Hodnost, nálepky a dárky zůstanou.",
     znovuAno="Ano, začít znovu", znovuNe="Ne, hrát dál",

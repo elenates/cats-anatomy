@@ -171,7 +171,7 @@ if G:
     pictures(G)
 # Game elements (#126): a thank-you line and a gift for every patient that can be cured; gifts have drawings; sticker rules point at real things
 import veterina_hra as H
-curable = [p["id"] for p in V.PRIPADY] + ["radza", "suma", "fred", V.VANOCE["id"], V.SILVESTR["id"]]
+curable = [p["id"] for p in V.PRIPADY] + ["radza", "suma", "fred", V.VANOCE["id"], V.SILVESTR["id"]] + [p["id"] for p in getattr(V, "NOVA_PREKVAPENI", [])]
 for pid in curable:
     t = H.PODEKOVANI.get(pid)
     if not t: fails.append(f"{pid}: no thank-you line")
@@ -192,6 +192,25 @@ for n in H.NALEPKY:
 if [h["od"] for h in H.HODNOSTI] != sorted(h["od"] for h in H.HODNOSTI) or H.HODNOSTI[0]["od"] != 0: fails.append("ranks must start at 0 and go up")
 if H.PREKVAPENI_PO["radza"] != V.ZVLASTNI[0]["odemknout"]: fails.append("Rádža: prekvapeniPo and odemknout differ")
 if H.HODNOSTI[-1]["od"] != len(V.PRIPADY): fails.append("the top rank should need as many cures as there are cats")
+# New surprise patients (#131): texts filled, sources listed, exams and items known, the schedule points at real patients
+ids_all = set(ids) | {"radza", "suma", "fred"}
+for z in getattr(V, "NOVA_PREKVAPENI", []):
+    for k in ("jmeno", "kocka", "pribeh", "otazka", "pozor", "naStul", "vim", "osetriNadpis", "hotovo", "sources"):
+        if not str(z.get(k, "")).strip(): fails.append(f"{z['id']}: empty {k}")
+    if z["id"] in ids_all: fails.append(f"{z['id']}: same id as another patient")
+    ids_all.add(z["id"])
+    for k in z["nalezy"]:
+        if k not in V.VYSETRENI: fails.append(f"{z['id']}: finding for unknown exam {k}")
+    for t in z["osetreni"] + z["osetreniNavic"]:
+        if t not in V.LECBA_CS: fails.append(f"{z['id']}: unknown item {t}")
+    if len(z["spatne"]) != 2 or any(not w.get("text") or not w.get("proc") for w in z["spatne"]): fails.append(f"{z['id']}: two wrong answers with why")
+    for ref in re.findall(r"([A-Z][A-Z0-9-]+) \(", z["sources"]):
+        if "| " + ref + " |" not in refs_md: fails.append(f"{z['id']}: source {ref} not in references.md")
+sched = [n for n, _ in H.PREKVAPENI]
+if sched != sorted(sched) or len(set(sched)) != len(sched): fails.append("surprise schedule must go up")
+for _, pid in H.PREKVAPENI:
+    if pid != "prenoska" and pid not in ids_all: fails.append(f"schedule: unknown patient {pid}")
+if sum(1 for _, pid in H.PREKVAPENI if pid == "prenoska") != len(V.PRENOSKY): fails.append("schedule: one slot per carrier")
 for c in sorted(cards - used): fails.append(f"card {c} has no case")
 if len(set(fotos)) != len(fotos): fails.append("two cases share a patient photo")
 print(f"veterina cases: {len(V.PRIPADY)} cases for {len(cards)} cards")
