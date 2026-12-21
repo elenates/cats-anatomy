@@ -19,7 +19,8 @@ HODNOSTI = [
 PREKVAPENI_PO = dict(radza=3, prenosky=2)
 
 # One surprise at a time over the round (#131, Lenka 2026-12-20): after this many cured cats in the round, the next one.
-# "prenoska" = a closed carrier with Šuma or Fred inside (the child does not know which). Screen in stage 3.
+# "prenoska" = a closed carrier with Šuma or Fred inside (the child does not know which; the order is kept for the round).
+# The other ids are patients in ZVLASTNI or NOVA_PREKVAPENI (veterina_pripady.py).
 PREKVAPENI = [(3, "radza"), (7, "prenoska"), (11, "bodlinka"), (15, "prenoska"), (19, "kotata"), (23, "punta"), (27, "sova"), (31, "aja")]
 
 # Gifts: own drawings in images/veterina/darky/<id>.svg (MIT, like the code).
@@ -108,7 +109,7 @@ TEXTY = dict(
     kDalsi="K hodnosti {h} ti zbývá vyléčit {n}.",   # „vyléčit 1 kočku / 2 kočky / 5 koček“
     povyseni="Povýšení! Teď jsi {h}.",                # rank name in lowercase inside the sentence (Lenka)
     doPrekvapeni="Do překvapení {zbyva} {n}.",        # „zbývá 1 kočka / zbývají 2 kočky / zbývá 5 koček“
-    vsichni="Všichni pacienti v čekárně jsou ošetřeni! Můžeš začít znovu.",   # „ošetřeni“ (Lenka, 2026-12-20)
+    # finale: everyone in the round is cured (#131); it replaces the earlier „vsichni“ line. „ošetřeni“ (Lenka, 2026-12-20)
     finale="Všichni pacienti jsou ošetřeni! Vytiskni si diplom.", diplomH="Diplom", diplomM="Veterinář roku", diplomF="Veterinářka roku", diplomZa="za ošetření všech pacientů v ordinaci",
     znovu="Začít znovu",
     znovuOtazka="Opravdu začít znovu? Tlapky a překvapení se vymažou. Hodnost, nálepky a dárky zůstanou.",

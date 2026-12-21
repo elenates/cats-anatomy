@@ -122,9 +122,9 @@ with sync_playwright() as p:
     # The surprise patient (#104): the tiger cub Rádža, in the waiting room once enough cats are cured
     Z = V["zvlastni"][0]
     pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(150)
-    tile = pg.locator(".vet-prekvapeni:not(.vet-narozeniny):not(.vet-vanoce):not(.vet-silvestr)")   # the date tiles may show on their days
+    tile = pg.locator(".vet-prekvapeni[data-pacient='radza']")   # after all 32 cats every surprise of #131 is in the waiting room
     r.ok(len(done) >= Z["odemknout"] and tile.count() == 1 and ui["vetPrekvapeni"] in tile.inner_text() and Z["kocka"] in tile.inner_text(), "surprise patient shown after cures")
-    try: pg.wait_for_function("() => { const i = document.querySelector('.vet-prekvapeni:not(.vet-narozeniny):not(.vet-vanoce):not(.vet-silvestr) img'); return i && i.complete && i.naturalWidth > 0; }", timeout=5000)
+    try: pg.wait_for_function("() => { const i = document.querySelector(\".vet-prekvapeni[data-pacient='radza'] img\"); return i && i.complete && i.naturalWidth > 0; }", timeout=5000)
     except Exception: pass
     r.ok(tile.locator("img").evaluate("i => i.complete && i.naturalWidth > 0"), "surprise photo loads")
     for _ in range(12):
@@ -359,7 +359,7 @@ with sync_playwright() as p:
     r.ok("Hodnost: Primář " in pg.locator(".vet-hodnost").inner_text() + " ", "the form can be changed")
     r.ok("ošetřil," in pg.locator(".vet-intro").inner_text(), "the intro follows the form: ošetřil")
     r.ok(pg.locator(".vet-darky img").count() == len(HRA["darky"]), "all gifts decorate the waiting room")
-    r.ok(pg.locator(".vet-vsichni").inner_text() == TX["vsichni"], "everyone cured")
+    r.ok(pg.locator(".vet-finale").count() == 0, "no finale while the new surprise patients still wait (#131, test_veterina_prekvapeni.py)")
     st = pg.evaluate("Veterina.stav.nalepky")
     for k in ("prvni", "pohotovost", "prevence", "zoo", "prenosky", "vsech", "vanoce", "silvestr"):
         r.ok(st.get(k) is True, f"sticker {k} earned")
@@ -449,7 +449,7 @@ with sync_playwright() as p:
     ph = r.watch(b.new_page(viewport=VIEWPORTS["phone"]))
     ph.goto(url("/veterina/ordinace")); ph.wait_for_timeout(300)
     r.ok(ph.evaluate("document.documentElement.scrollWidth") <= 392, "phone waiting room: no sideways scroll")
-    ph.evaluate("['mourek', 'micka', 'tygr', 'bella', 'smudla'].forEach(id => { Veterina.cured[id] = true; })"); ph.goto(url("/veterina/ordinace/mourek")); ph.goto(url("/veterina/ordinace")); ph.wait_for_timeout(800)
+    ph.evaluate("ATLAS_DATA.veterina.pripady.slice(0, 7).forEach(p => { Veterina.cured[p.id] = true; })"); ph.goto(url("/veterina/ordinace/mourek")); ph.goto(url("/veterina/ordinace")); ph.wait_for_timeout(800)
     r.ok(ph.locator(".vet-prenosky").count() == 1 and ph.evaluate("document.documentElement.scrollWidth") <= 392, "phone: carriers fit the screen")
     ph.goto(url("/veterina/ordinace?datum=2026-12-20")); ph.wait_for_timeout(300)
     r.ok(ph.locator(".vet-advent").count() == 1 and ph.evaluate("document.documentElement.scrollWidth") <= 392, "phone: the Advent wreath fits the screen")

@@ -698,7 +698,7 @@ def _strach(nom, rod="m"):
 
 NOVA_PREKVAPENI = [
     dict(
-        id="bodlinka", zvuk="jezek", jmeno="Bodlinka", kocka="Bodlinka, ježek západní", foto="pacienti/bodlinka",
+        id="bodlinka", uvod="Ze zahrady přinesli ježka, který v zimě nespí.", zvuk="jezek", jmeno="Bodlinka", kocka="Bodlinka, ježek západní", foto="pacienti/bodlinka",
         pribeh="Pan Sýkora přinesl v krabici ježka. „Našel jsem ji dnes odpoledne na zahradě, jak chodí po sněhu. Ježci přece v zimě spí! Je taková malá. Dal bych jí misku mléka, ale nevím, jestli můžu.“",
         nalezy={"vaha": "Bodlinka váží jen 380 gramů. Na přezimování v přírodě je to málo.",
                 "lupa": "Je hubená a slabá, jinak bez zranění."},
@@ -717,7 +717,7 @@ NOVA_PREKVAPENI = [
         flags="Vet view (Lenka, 2026-12-20): no single weight guarantees survival or failure, so the texts say „small chance“; deworming is not automatic (by the vet's assessment and a faecal test), so only Speciální krmení is required; daytime activity alone is not an infallible test; release in spring only if healthy.",
     ),
     dict(
-        id="kotata", zvuk="kotata", jmeno="Koťata", kocka="Koťata v krabici, asi 10 dní", foto="pacienti/kotata", mn=True,
+        id="kotata", uvod="Někdo přinesl krabici, ve které pípají koťata.", zvuk="kotata", jmeno="Koťata", kocka="Koťata v krabici, asi 10 dní", foto="pacienti/kotata", mn=True,
         pribeh="Slečna Veronika přinesla krabici, ve které pípají čtyři koťata. „Někdo je nechal v krabici u popelnic. Čekala jsem několik hodin, jestli se pro ně nevrátí kočka, ale nepřišla. Jsou studená a pořád pláčou. Doma mám kravské mléko, můžu jim ho dát?“",
         nalezy={"vaha": "Každé kotě váží asi 200 gramů. Je jim asi 10 dní, oči se jim teprve otevírají.",
                 "teplomer": "Koťata jsou prochladlá.",
@@ -737,7 +737,7 @@ NOVA_PREKVAPENI = [
         flags="Vet view (Lenka, 2026-12-20, updated 2026-12-21 for 10-day-old kittens to match the photo): no flea product at about 10 days and 200 g, gentle flea-combing instead (a heavy infestation can cause anaemia, so a vet checks them promptly); no bathing, keep them warm and dry; kitten milk from a bottle only after warming, interval by the vet; toileting help after every feed; ten-day-old kittens do cry when hungry, cold or alone.",
     ),
     dict(
-        id="punta", zvuk="pes", jmeno="Punťa", kocka="Punťa, jack russell teriér, 3 roky, 7 kg", foto="pacienti/punta",
+        id="punta", uvod="Přiběhl pejsek, který snědl adventní kalendář!", zvuk="pes", jmeno="Punťa", kocka="Punťa, jack russell teriér, 3 roky, 7 kg", foto="pacienti/punta",
         pribeh="Pan Kratochvíl přiběhl s Punťou v náručí. „Punťa snědl skoro celý adventní kalendář! Bylo v něm asi sto gramů mléčné čokolády! Stalo se to před půl hodinou. Zatím vypadá úplně normálně. Nepočkáme do rána, jestli mu nebude špatně?“",
         nalezy={"stetoskop": "Srdce mu bije normálně.", "lupa": "Je čilý a zatím bez potíží."},
         otazka="Co Punťa potřebuje?",
@@ -755,7 +755,7 @@ NOVA_PREKVAPENI = [
         flags="Vet view (Lenka, 2026-12-20): findings normal (a clinically normal dog shortly after eating it), the vet decides about inducing vomiting; activated charcoal not a fixed item; amount stated (about 100 g milk chocolate for a 7 kg dog, about 33 mg/kg by the MSD average of 2.3 mg/g: above the mild-sign threshold, signs often only after several hours); never wait until morning or induce vomiting at home.",
     ),
     dict(
-        id="sova", zvuk="sova", jmeno="Sova", kocka="Puštík obecný (sova)", foto="pacienti/sova", rod="f",
+        id="sova", uvod="Přinesli krabici s dírkami. Je v ní zraněná sova.", zvuk="sova", jmeno="Sova", kocka="Puštík obecný (sova)", foto="pacienti/sova", rod="f",
         pribeh="Paní Dušková přinesla krabici s dírkami. „Ležela u silnice a nemohla vzlétnout, jedno křídlo jí visí. Zabalila jsem ji do ručníku. Chtěla jsem jí dát najíst, ale bála jsem se.“",
         nalezy={"lupa": "Křídlo visí dolů a sova ho nedokáže složit.", "rentgen": "Má zlomenou kost v křídle."},
         otazka="Co sova potřebuje?",
@@ -779,7 +779,7 @@ NOVA_PREKVAPENI = [
         flags="Vet view (Lenka, 2026-12-20): a light bandage holding the wing against the body and pain relief fit a simplified fracture case (some fractures need splinting or surgery); the vet applies them, not the child; the frightened owl: step back, leave it alone and call the vet.",
     ),
     dict(
-        id="aja", zvuk="irbis", jmeno="Ája", kocka="Ája, irbis, 8 týdnů", foto="pacienti/aja", rod="f",
+        id="aja", uvod="Ze zoo přivezli další vzácné mládě.", zvuk="irbis", jmeno="Ája", kocka="Ája, irbis, 8 týdnů", foto="pacienti/aja", rod="f",
         pribeh="Ošetřovatel pan Hora přivezl ze zoo malou irbisici. „Ája se narodila před osmi týdny. Je to její první prohlídka. Máma Sněženka ji pořád olizuje, Ája je zdravá a čilá.“",
         nalezy={"vaha": "Ája váží asi 3,5 kilogramu.",
                 "lupa": "Má hustou srst, široké tlapky a dlouhý chlupatý ocas. Ocasem si v horách pomáhá udržet rovnováhu a v zimě si ho omotá kolem těla jako šálu."},
