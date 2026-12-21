@@ -28,7 +28,7 @@ No installation, no build step, no server.
 | 6 | Smysly | done (v0.6) |
 | 7 | Kočičí rentgen | done (v0.7) |
 | 8 | Kočka a člověk | done (#72; release by the maintainer) |
-| 9 | Na veterině | done (#73, #104, #113, #118; release by the maintainer): Kočičí nemoci and the game Ordinace, with sounds and holiday surprises |
+| 9 | Na veterině | done (#73, #104, #113, #118, #126, #131; release by the maintainer): Kočičí nemoci and the game Ordinace, with sounds and holiday surprises |
 | 10 | Procvičování | done (v0.7; Kočka a člověk games added) |
 
 ## Repository structure
@@ -100,20 +100,25 @@ The human pictures of *Kočka a člověk* are not edited in the editor: change t
 - In the exam room (`images/veterina/ordinace.svg`) the child puts the cut-out photo of the cat on the table (tap or drag) and examines it with the tools from the cabinet, the ultrasound trolley and the X-ray room.
 - Some cats are frightened. The child must notice the signs and choose a safe first step before the examination.
 - After the examinations come *Co kočce je?* and *Co pomůže?*. In *Ošetři kočku* the child uses every item the cat needs from the cabinet and the *Léky* drawer. Every wrong answer explains why.
-- After three cured cats, a surprise patient comes from the zoo: the tiger cub Rádža. After two more, two closed carriers appear and the child chooses which one to open: the lynx kitten Šuma or the ferret Fred. Paw slots in the waiting room count down to the next surprise. None of these surprises is ever picked by *Náhodný pacient*.
+- Surprises come one at a time over the round (#131), by the number of cured cats: 3 the tiger cub Rádža · 7 a closed carrier · 11 the hedgehog Bodlinka · 15 a second carrier · 19 four abandoned kittens · 23 the small dog Punťa, who ate an Advent calendar · 27 a tawny owl with a hurt wing · 31 the snow leopard cub Ája. The carriers hold the lynx kitten Šuma and the ferret Fred, in an order drawn once per round.
+  - A surprise patient waits in the waiting room as a closed box, so nothing gives away who it is; the child finds out in the exam room.
+  - Only one surprise is in the waiting room at a time. The next one comes once its number of cats is reached and the one before it is treated, and a treated surprise leaves the waiting room.
+  - Paw slots count down to the next surprise. None of the surprises is ever picked by *Náhodný pacient*.
+  - The order is the list `PREKVAPENI` in `tools/content/veterina_hra.py`.
+- When everyone in the round is cured, the waiting room offers a printable diploma *Veterinář roku* or *Veterinářka roku* with the typed name (not stored) and the photos of the surprise animals.
 - Game elements (#126):
   - The child chooses once whether the ranks are masculine or feminine (*Veterinář* or *Veterinářka*). The ranks are *Praktikant/ka*, *Asistent/ka*, *Veterinář/ka* and *Primář/ka*, by the number of cures over all rounds.
   - After each cure the owner thanks the vet with a personal line and a small gift that then decorates the waiting room.
   - *Moje nálepky* has 11 stickers. The surprise stickers show only *Tajná nálepka* until earned, so the board gives no surprise away.
   - *Začít znovu* starts a new round: the paws and surprises reset, while the rank, stickers and gifts stay.
 - Progress is saved in the browser on this device (`localStorage`, key `vet-hra`): nothing is sent and no name is stored. Each device and browser keeps its own progress, so test on another device than the child's: the test addresses below earn real stickers.
-- Sounds play only after a tap: sick cats meow on the table, frightened cats hiss, cured cats purr; the tiger, the lynx and the ferret have their own sounds, and fireworks play for the New Year guest. A button in the exam room switches the sounds off, and the browser remembers the choice.
+- Sounds play only after a tap: sick cats meow on the table, frightened cats hiss, cured cats purr; the tiger, the lynx, the ferret, the hedgehog, the kittens, the dog, the owl and the snow leopard have their own sounds, and fireworks play for the New Year guest. A button in the exam room switches the sounds off, and the browser remembers the choice.
 - Some surprises show only on certain days, by the device clock:
   - 13–15 December: the birthday guest Bublina brings a cake in a box.
   - The four Advent Sundays: an Advent wreath in the waiting room, with one more lit candle and one cat-safety tip each Sunday.
   - 24–26 December: the Christmas patient Hvězdička, who swallowed tinsel (a second case for the card *Spolknutý provázek*), with a little tree in the exam room.
   - 31 December and 1 January: the New Year guest Silvestr, frightened by fireworks.
-- To test the date surprises on any day, open the hidden address `#/veterina/ordinace?datum=RRRR-MM-DD`, for example `index.html#/veterina/ordinace?datum=2026-12-24`. `#/veterina/ordinace/bublina` opens the birthday guest directly.
+- To test the date surprises on any day, open the hidden address `#/veterina/ordinace?datum=RRRR-MM-DD`, for example `index.html#/veterina/ordinace?datum=2026-12-24`. `#/veterina/ordinace/bublina` opens the birthday guest directly, and `#/veterina/ordinace/<id>` any surprise patient (`radza`, `suma`, `fred`, `bodlinka`, `kotata`, `punta`, `sova`, `aja`).
 - Content lives in `tools/content/nemoci_content.py` and `veterina_pripady.py`. Run `python3 -B tools/content/gen_veterina.py` after editing them.
 
 ## Content rules
@@ -137,7 +142,7 @@ The human pictures of *Kočka a člověk* are not edited in the editor: change t
   `sources/image-licenses.md` (the 1901 figures are public domain; the cat photo in
   `images/vnejsi/` is CC BY-SA 3.0 by Von.grzanka, Wikimedia Commons; the organ drawing in
   `images/organy/` is CC BY-SA 3.0 by Persian Poet Gal, Surachit, Whidou and others, Wikimedia Commons; the patient photos in
-  `images/veterina/` come from Wikimedia Commons under their own free licences, and the exam room, the icons and the small drawings there (carrier, cake box, cake, tree, the gifts in `darky/`)
+  `images/veterina/` come from Wikimedia Commons under their own free licences, and the exam room, the icons and the small drawings there (carrier, surprise box, cake box, cake, tree, the gifts in `darky/`, the basket in Ája's cut-out)
   are own drawings under MIT). **Sounds** in `sounds/` keep the status recorded in `sources/sound-licenses.md`
   (public domain, CC0, CC BY 4.0 or CC BY-SA, from Wikimedia Commons and Freesound).
 - **Text content** (Czech texts in `data/`): not covered by the MIT licence unless stated otherwise.
