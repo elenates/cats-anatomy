@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+<!-- Own drawing (MIT): blanket and basket front, drawn in front of Ája -->
+<defs><clipPath id="w"><path d="M15 330 A285 48 0 0 0 585 330 L548 585 Q300 600 52 585 Z"/></clipPath></defs>
+<path d="M40 338 Q95 318 150 336 Q210 314 270 340 Q330 316 390 338 Q450 314 510 336 Q550 322 572 338 A285 48 0 0 1 28 336 Z" fill="#f2d7c9" stroke="#2b2420" stroke-width="4" stroke-linejoin="round"/>
+<path d="M120 352 Q150 336 180 350 M330 356 Q360 338 395 352" stroke="#d8b3a3" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M15 330 A285 48 0 0 0 585 330 L548 585 Q300 600 52 585 Z" fill="#c98b5e" stroke="#2b2420" stroke-width="6" stroke-linejoin="round"/>
+<g clip-path="url(#w)" fill="none">
+<g stroke="#a86f45" stroke-width="8"><path d="M0 425 Q300 470 600 425"/><path d="M0 475 Q300 520 600 475"/><path d="M0 525 Q300 570 600 525"/></g>
+<g stroke="#e3c99b" stroke-width="5"><path d="M80 360 L100 600"/><path d="M160 372 L170 600"/><path d="M240 377 L245 600"/><path d="M320 378 L320 600"/><path d="M400 375 L395 600"/><path d="M480 367 L470 600"/><path d="M555 352 L540 600"/></g>
+</g>
+<path d="M15 330 A285 48 0 0 0 585 330" fill="none" stroke="#8a5a36" stroke-width="22" stroke-linecap="round"/>
+<path d="M15 330 A285 48 0 0 0 585 330" fill="none" stroke="#2b2420" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+</svg>

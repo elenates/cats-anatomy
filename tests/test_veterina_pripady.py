@@ -96,6 +96,7 @@ for z in getattr(V, "ZVLASTNI", []):
 refs_md = open(os.path.join(ROOT, "sources", "references.md"), encoding="utf-8").read()
 z_js2 = open(os.path.join(ROOT, "data", "zdroje.js"), encoding="utf-8").read()
 l_md2 = open(os.path.join(ROOT, "sources", "image-licenses.md"), encoding="utf-8").read()
+s_md = open(os.path.join(ROOT, "sources", "sound-licenses.md"), encoding="utf-8").read()
 def pictures(z):
     for rel in ("images/veterina/" + z["foto"] + ".webp", "images/veterina/vyrezy/" + z["id"] + ".webp"):
         if not os.path.exists(os.path.join(ROOT, rel)): fails.append(f"{z['id']}: {rel} missing")
@@ -206,6 +207,14 @@ for z in getattr(V, "NOVA_PREKVAPENI", []):
     if len(z["spatne"]) != 2 or any(not w.get("text") or not w.get("proc") for w in z["spatne"]): fails.append(f"{z['id']}: two wrong answers with why")
     for ref in re.findall(r"([A-Z][A-Z0-9-]+) \(", z["sources"]):
         if "| " + ref + " |" not in refs_md: fails.append(f"{z['id']}: source {ref} not in references.md")
+    # photo, cut-out (stage 2), frightened photo and own sound, each with a licence row and a source card
+    pictures(z)
+    if z.get("strachFoto"):
+        rel = "images/veterina/" + z["strachFoto"] + ".webp"
+        if not os.path.exists(os.path.join(ROOT, rel)) or rel not in z_js2: fails.append(f"{z['id']}: frightened photo {rel} missing or without source card")
+    rel = "sounds/veterina/" + z.get("zvuk", "") + ".mp3"
+    if not z.get("zvuk") or not os.path.exists(os.path.join(ROOT, rel)): fails.append(f"{z['id']}: sound {rel} missing")
+    elif rel not in z_js2 or "| `" + rel + "` |" not in s_md: fails.append(f"{z['id']}: {rel} without source card or licence row")
 sched = [n for n, _ in H.PREKVAPENI]
 if sched != sorted(sched) or len(set(sched)) != len(sched): fails.append("surprise schedule must go up")
 for _, pid in H.PREKVAPENI:

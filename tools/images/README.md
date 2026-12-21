@@ -5,3 +5,10 @@
   ```
   python3 tools/images/m6_figures.py <folder with anatomyofcat00reig_NNNN.jpg> images/smysly
   ```
+
+- `veterina_kosik.py`: *Na veterině* (#131). Puts a cut-out patient (Ája, the kittens) into the basket we drew ourselves: `veterina/kosik-zadni.svg` (back rim and the dark inside, behind the animal) and `veterina/kosik-predni.svg` (blanket and basket front). Darkens the lower part of the animal a little as the basket's shadow and saves WebP with transparency into `images/veterina/vyrezy/`. Needs Pillow, numpy and cairosvg.
+
+  ```
+  python3 tools/images/veterina_kosik.py <cut-out.webp> images/veterina/vyrezy/aja.webp 520 0.94
+  python3 tools/images/veterina_kosik.py <cut-out.webp> images/veterina/vyrezy/kotata.webp 540 0.86
+  ```
