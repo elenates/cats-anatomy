@@ -530,7 +530,7 @@ window.ATLAS_DATA.zdroje = {
       parts: [{ text: "Autor: projekt Kočičí tělo pod lupou. Vlastní kresby nakreslené přímo pro tuto aplikaci." }],
       licence: [{ text: "Licence: MIT, stejně jako kód aplikace." }],
       changes: [{ text: "Úpravy: žádné, jde o původní kresby." }],
-      figures: [{ cs: "Zavřená přepravka", file: "images/veterina/prepravka.svg" }, { cs: "Kulatá krabice s mašlí", file: "images/veterina/krabice-dort.svg" }, { cs: "Dort se svíčkami", file: "images/veterina/dort.svg" }, { cs: "Vánoční stromeček", file: "images/veterina/stromecek.svg" }]
+      figures: [{ cs: "Zavřená přepravka", file: "images/veterina/prepravka.svg" }, { cs: "Zavřená krabice s překvapením", file: "images/veterina/prekvapeni.svg" }, { cs: "Kulatá krabice s mašlí", file: "images/veterina/krabice-dort.svg" }, { cs: "Dort se svíčkami", file: "images/veterina/dort.svg" }, { cs: "Vánoční stromeček", file: "images/veterina/stromecek.svg" }]
     }
   ],
 

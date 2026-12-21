@@ -640,6 +640,8 @@ a.menu-card:active {
 .vet-prekvapeni img { width: 110px; height: 80px; object-fit: cover; border-radius: 10px; }
 .vet-prekvapeni .vet-jmeno { display: block; margin-top: 4px; padding: 0; }
 .vet-prekvapeni img { flex-shrink: 0; }
+.vet-tajny img { object-fit: contain; background: #fff8e8; }
+.vet-prekvapeni-line { margin: 0 0 6px; color: #8a4b00; }
 .vet-prekvapeni:hover, .vet-prekvapeni:focus-visible { background: #ffe9b3; }
 .vet-narozeniny { background: #fde7f0; border-color: #b5562a; }
 .vet-narozeniny img { object-fit: contain; background: #fff; }
@@ -780,6 +782,14 @@ a.menu-card:active {
 .vet-slot { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 2px dashed var(--border); border-radius: 50%; font-size: 1.1rem; filter: grayscale(1); opacity: .35; }
 .vet-slot.is-full { border-style: solid; border-color: var(--accent); background: var(--accent-soft); filter: none; opacity: 1; }
 .vet-vsichni { padding: 10px 14px; border-radius: var(--radius); background: #e5f4e4; font-weight: 700; }
+/* #131 finale: the diploma with the surprise animals */
+.vet-finale { margin-top: 16px; }
+.vet-finale .vet-vsichni { margin-bottom: 14px; }
+.vet-finale-konec { padding: 10px 14px; border-radius: var(--radius); background: #e5f4e4; font-weight: 700; }
+.diplom-hodnost { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.diplom-zvirata { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 14px 0; padding: 0; }
+.diplom-zvirata li { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 84px; font-size: 0.95rem; }
+.diplom-zvirata img { width: 72px; height: 72px; object-fit: cover; border-radius: 50%; border: 2px solid var(--border); }
 .vet-nalepky { margin-top: 28px; }
 .vet-nalepky ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 0; }
 .vet-nalepka { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px; border: 2px dashed var(--border); border-radius: var(--radius); text-align: center; color: var(--muted); }

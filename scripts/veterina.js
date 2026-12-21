@@ -84,7 +84,7 @@
   // the chosen form of the ranks. Kept in localStorage when the browser allows it; nothing is sent and no name is stored.
   // „Začít znovu“ clears only the round; rank, stickers and gifts stay.
   var HRA_KEY = "vet-hra";
-  var stav = { forma: null, celkem: 0, kolo: {}, otevreno: {}, vzdy: {}, nalepky: {}, darky: {}, strach: 0, napoprve: 0 };
+  var stav = { forma: null, celkem: 0, kolo: {}, otevreno: {}, vzdy: {}, nalepky: {}, darky: {}, strach: 0, napoprve: 0, prenosky: null };
   try {
     var ulozeno = JSON.parse(localStorage.getItem(HRA_KEY) || "null");
     if (ulozeno) Object.keys(stav).forEach(function (k) { if (ulozeno[k] !== undefined && ulozeno[k] !== null) stav[k] = ulozeno[k]; });
@@ -125,10 +125,29 @@
   // „ošetřil/a“ → „ošetřil“ or „ošetřila“ once the child has chosen the form (Lenka, 2026-12-06)
   function podleFormy(t) { return stav.forma ? String(t).replace(/(\S+?)l\/a\b/g, function (_, z) { return z + (stav.forma === "f" ? "la" : "l"); }) : t; }
   function prekreslit() { try { window.dispatchEvent(new HashChangeEvent("hashchange")); } catch (e) { location.reload(); } }
-  function findCase(id) { return V().pripady.concat(V().zvlastni || [], V().prenosky || [], V().vanoce ? [V().vanoce] : [], V().silvestr ? [V().silvestr] : []).filter(function (p) { return p.id === id; })[0]; }
-  // The surprise patients (#104): shown once enough cats are cured in this round (3 since #126).
+  function findCase(id) { return V().pripady.concat(V().zvlastni || [], V().prenosky || [], V().nova || [], V().vanoce ? [V().vanoce] : [], V().silvestr ? [V().silvestr] : []).filter(function (p) { return p.id === id; })[0]; }
+  // The surprises (#131, Lenka 2026-12-20/21): at the thresholds in hra.prekvapeni ([cured cats in the round, id]);
+  // „prenoska“ is a closed carrier, any other id a surprise patient (Rádža, the new ones). Only one surprise is in the
+  // waiting room at a time: the next comes once its threshold is reached and the one before it is treated; treated
+  // surprises leave the waiting room (they are on the finale diploma).
   function curedCount() { return V().pripady.filter(function (p) { return cured[p.id]; }).length; }
-  function surprises() { return (V().zvlastni || []).filter(function (z) { return curedCount() >= z.odemknout; }); }
+  function plan() { return H().prekvapeni || []; }
+  function surprisePatient(id) { return (V().zvlastni || []).concat(V().nova || []).filter(function (p) { return p.id === id; })[0]; }
+  // Who is in which carrier is drawn once per round and kept (stav.prenosky), so a reload does not swap them.
+  function poradi() {
+    var ids = (V().prenosky || []).map(function (p) { return p.id; }), o = stav.prenosky, k = 0;
+    if (ids.length && (!o || o.length !== ids.length || ids.some(function (id) { return o.indexOf(id) < 0; }))) { stav.prenosky = shuffle(ids); ulozit(); }
+    return plan().map(function (x) {
+      var c = x[1] === "prenoska", p = c ? findCase((stav.prenosky || [])[k++]) : surprisePatient(x[1]);
+      return { at: x[0], prenoska: c, n: c ? k : 0, p: p };
+    }).filter(function (x) { return x.p; });
+  }
+  function aktualni() {
+    var n = curedCount(), L = poradi();
+    for (var i = 0; i < L.length; i++) { if (cured[L[i].p.id]) continue; return n >= L[i].at ? L[i] : null; }
+    return null;
+  }
+  function surprises() { var a = aktualni(); return a && !a.prenoska ? [a.p] : []; }
   // Sounds (#113): only after a tap, a button switches them off. Sick cats meow on the table (two recordings,
   // taken in turn by the order of the cases), frightened cats hiss, cured cats purr (two recordings in turn; the third one Lenka picked was too low to hear on laptop and phone speakers),
   // Rádža growls when frightened. Healthy visits do not meow. Šuma calls on the table (a Eurasian lynx, Yle) and purrs when treated (a domestic cat's purr as a stand-in: no free lynx purr exists); Fred chatters when treated. Silvestr (New Year) hears fireworks when he is put on the table and purrs when treated.
@@ -147,6 +166,7 @@
     if (p.id === "fred") return { hotovo: "fretka" };
     if (V().vanoce && p.id === V().vanoce.id) return { stul: "mnoukani-1", hotovo: "predeni-2" };
     if (V().silvestr && p.id === V().silvestr.id) return { strach: "ohnostroj", hotovo: "predeni-1" };   // fireworks when he is put on the table
+    if (p.zvuk) return p.strach ? { strach: p.zvuk } : { stul: p.zvuk };   // #131: the hedgehog, kittens, dog on the table; the owl and Ája when frightened
     if (i < 0) return {};
     return { stul: card && card.badge === "zdrava" ? null : "mnoukani-" + (i % 2 + 1), strach: "syceni", hotovo: "predeni-" + (i % 2 + 1) };
   }
@@ -160,23 +180,24 @@
     show(); return b;
   }
 
-  // The carrier patients (#113): closed carriers in the waiting room once Rádža is cured; the child chooses one.
-  // The order is shuffled once per page load, so the child does not know who is in which carrier.
-  var opened = stav.otevreno, carrierOrder = null;
-  // Since #126 the carriers come after `prekvapeniPo.prenosky` more cured cats, not after Rádža.
-  function carrierAt() { var z = (V().zvlastni || [])[0]; return (z ? z.odemknout : 0) + ((H().prekvapeniPo || {}).prenosky || 0); }
-  // The next surprise and how many cats are left to it in this round (the paw slots in the waiting room).
+  // The carrier patients (#113): a closed carrier in the waiting room; the child does not know who is inside (#131: one at a time).
+  var opened = stav.otevreno;
+  // The next surprise and how many cats are left to it (the paw slots in the waiting room). No countdown while the
+  // next surprise is already earned and only waits for the one in the waiting room to be treated.
   function pristiPrekvapeni() {
-    var z = (V().zvlastni || [])[0], n = curedCount();
-    if (!z) return null;
-    if (n < z.odemknout) return { od: 0, cil: z.odemknout, n: n };
-    if (n < carrierAt() && (V().prenosky || []).length) return { od: z.odemknout, cil: carrierAt(), n: n };
+    var n = curedCount(), L = poradi(), od = 0, ceka = false;
+    for (var i = 0; i < L.length; i++) {
+      var x = L[i];
+      if (cured[x.p.id]) { od = x.at; continue; }
+      if (n >= x.at) { if (ceka) return null; ceka = true; od = x.at; continue; }
+      return { od: Math.min(od, n), cil: x.at, n: n };
+    }
     return null;
   }
-  function carriers() {
-    if (curedCount() < carrierAt()) return [];
-    if (!carrierOrder) carrierOrder = shuffle(V().prenosky || []);
-    return carrierOrder;
+  function carriers() { var a = aktualni(); return a && a.prenoska ? [a] : []; }
+  // Everyone in the round is cured: the regular cats and every surprise (#131 finale).
+  function vsichniOsetreni() {
+    return V().pripady.concat(V().zvlastni || [], V().prenosky || [], V().nova || []).every(function (p) { return cured[p.id]; });
   }
   // The birthday guest (#113): only on the days in narozeniny.dny by the device clock; „#/veterina/ordinace/<id>“ opens
   // it on any day (the hidden test address).
@@ -246,11 +267,19 @@
     nodes.push(el("div", { "class": "screen-head" }, [el("h2", { "class": "vet-h", text: ui.vetCekarna || "Čekárna" }), rnd]));
     nodes.push(el("p", { "class": "fig-note vet-intro", text: podleFormy(ui.vetCekarnaIntro || "") }));
     cekarnaHra(nodes);
+    // #131 (Lenka): a surprise patient comes as a closed box; who it is shows only in the Ordinace, then on the tile too.
     surprises().forEach(function (z) {
-      nodes.push(el("a", { "class": "vet-prekvapeni", href: "#/veterina/ordinace/" + z.id, "data-pacient": z.id }, [
+      if (!opened[z.id]) {
+        nodes.push(el("a", { "class": "vet-prekvapeni vet-tajny", href: "#/veterina/ordinace/" + z.id, "data-pacient": z.id, "aria-label": ui.vetOtevritPrekvapeni || "Otevřít překvapení" }, [
+          el("img", { src: "images/veterina/prekvapeni.svg", alt: "" }),
+          el("span", null, [el("strong", { text: ui.vetPrekvapeni || "Překvapení!" }), document.createTextNode(" " + (ui.vetTajny || ""))])]));
+        return;
+      }
+      nodes.push(el("a", { "class": "vet-prekvapeni" + (cured[z.id] ? " is-cured" : ""), href: "#/veterina/ordinace/" + z.id, "data-pacient": z.id }, [
         el("img", { src: "images/veterina/" + z.foto + ".webp", alt: "" }),
-        el("span", null, [el("strong", { text: ui.vetPrekvapeni || "Překvapení!" }), document.createTextNode(" " + (ui.vetPrekvapeniText || "")),
-          el("span", { "class": "vet-jmeno", text: z.kocka })])]));
+        el("span", null, [el("strong", { text: ui.vetPrekvapeni || "Překvapení!" }), document.createTextNode(" " + (z.uvod || ui.vetPrekvapeniText || "")),
+          el("span", { "class": "vet-jmeno", text: z.kocka }),
+          cured[z.id] ? el("span", { "class": "vet-tlapka", role: "img", "aria-label": ui.vetOsetreno || "ošetřeno", text: "🐾" }) : null])]));
     });
     var an = adventSunday(), A = V().advent;
     if (an && A) {
@@ -283,11 +312,12 @@
     }
     var C = carriers();
     if (C.length) {
+      var zavrene = C.filter(function (x) { return !opened[x.p.id]; }).length;
       nodes.push(el("section", { "class": "vet-prenosky", "aria-label": ui.vetPrenoskyH || "Kdo je v přepravce?" }, [
         el("p", null, [el("strong", { text: (ui.vetPrekvapeni || "Překvapení!") + " " + (ui.vetPrenoskyH || "Kdo je v přepravce?") }),
-          document.createTextNode(" " + (ui.vetPrenoskyText || ""))]),
-        el("ul", { "class": "vet-cekarna" }, C.map(function (p, i) {
-          var n = { n: i + 1 }, open = opened[p.id];
+          document.createTextNode(zavrene ? " " + (ui.vetPrenoskaText1 || "") : "")]),
+        el("ul", { "class": "vet-cekarna" }, C.map(function (x) {
+          var p = x.p, n = { n: x.n }, open = opened[p.id];
           var a = el("a", { "class": "vet-pacient vet-prenoska" + (open ? " is-open" : "") + (cured[p.id] ? " is-cured" : ""),
             href: "#/veterina/ordinace/" + p.id, "data-pacient": p.id, "aria-label": open ? p.kocka : fmt(ui.vetOtevrit || "Otevřít {n}. přepravku", n) },
             open ? [el("img", { src: "images/veterina/" + p.foto + ".webp", alt: "" }), el("span", { "class": "vet-jmeno", text: p.jmeno }),
@@ -332,8 +362,7 @@
     var darky = Object.keys(H().darky || {}).filter(function (k) { return stav.darky[k]; });
     if (darky.length) nodes.push(el("ul", { "class": "vet-darky" }, darky.map(function (k) {
       return el("li", null, [el("img", { src: "images/veterina/darky/" + k + ".svg", alt: H().darky[k], title: H().darky[k] })]); })));
-    var vsichni = V().pripady.concat(V().zvlastni || [], V().prenosky || []).every(function (p) { return cured[p.id]; });
-    if (vsichni) nodes.push(el("p", { "class": "vet-vsichni", role: "status", text: T("vsichni") }));
+    if (vsichniOsetreni()) nodes.push(finale());
     var pp = pristiPrekvapeni();
     if (pp) {
       var zbyva = pp.cil - pp.n, slots = [];
@@ -341,6 +370,45 @@
       nodes.push(el("div", { "class": "vet-do-prekvapeni" }, [el("span", { "class": "vet-sloty" }, slots),
         el("span", { text: fmt(T("doPrekvapeni"), { zbyva: zbyva >= 2 && zbyva <= 4 ? "zbývají" : "zbývá", n: tvar(zbyva, "nom") }) })]));
     }
+  }
+  // #131 finale: everyone in the round is cured; a printable diploma „Veterinář/ka roku“ with the surprise animals.
+  // The typed name goes into the page only; nothing is stored. The name and print texts are the final quiz's.
+  function finale() {
+    var t = (D.zaverecny || {}).ui || {};
+    var input = el("input", { type: "text", id: "vet-diplom-name", maxlength: "40", autocomplete: "off", "class": "diplom-input" });
+    var make = el("button", { type: "button", "class": "quiz-next vet-diplom-make", text: t.makeDiplom || "Vytvořit diplom" });
+    var printBtn = el("button", { type: "button", "class": "quiz-next vet-diplom-print", hidden: "hidden", text: t.print || "Vytisknout diplom" });
+    var paper = el("div", { "class": "diplom vet-diplom", hidden: "hidden" });
+    var titul = stav.forma === "f" ? T("diplomF") : stav.forma === "m" ? T("diplomM") : T("diplomM") + " / " + T("diplomF");
+    var zvirata = [];   // the surprise animals in the order they came; the carriers in this round's order
+    var nosice = (stav.prenosky || (V().prenosky || []).map(function (p) { return p.id; })).slice();
+    plan().forEach(function (x) { var z = x[1] === "prenoska" ? findCase(nosice.shift()) : surprisePatient(x[1]); if (z) zvirata.push(z); });
+    make.addEventListener("click", function () {
+      var d = new Date();
+      paper.textContent = "";
+      [el("p", { "class": "diplom-cat", "aria-hidden": "true", text: "🐾" }),
+       el("h3", { "class": "diplom-title", text: T("diplomH") }),
+       el("p", { "class": "diplom-for", text: t.diplomFor || "pro" }),
+       el("p", { "class": "diplom-name", text: input.value.trim() || "…" }),
+       el("p", { "class": "diplom-hodnost", text: titul }),
+       el("p", { "class": "diplom-text", text: T("diplomZa") }),
+       el("ul", { "class": "diplom-zvirata" }, zvirata.map(function (z) {
+         return el("li", null, [el("img", { src: "images/veterina/" + z.foto + ".webp", alt: "" }), el("span", { text: z.jmeno })]); })),
+       el("p", { "class": "diplom-date", text: fmt(t.diplomDate || "{date}", { date: d.getDate() + ". " + (d.getMonth() + 1) + ". " + d.getFullYear() }) })
+      ].forEach(function (n) { paper.appendChild(n); });
+      paper.hidden = false; printBtn.hidden = false; printBtn.focus();
+    });
+    printBtn.addEventListener("click", function () {
+      document.body.classList.add("print-diplom");
+      var off = function () { document.body.classList.remove("print-diplom"); window.removeEventListener("afterprint", off); };
+      window.addEventListener("afterprint", off);
+      window.print();
+    });
+    return el("section", { "class": "vet-finale diplom-box", "aria-label": T("diplomH") }, [
+      el("p", { "class": "vet-vsichni", role: "status", text: T("finale") }),
+      el("label", { "for": "vet-diplom-name", text: t.nameLabel || "" }), input,
+      el("p", { "class": "atlas-credit", text: t.nameNote || "" }),
+      el("div", { "class": "quiz-actions" }, [make, printBtn]), paper]);
   }
   // #126: everyone cured, the sticker board and „Začít znovu“
   function cekarnaKonec(nodes) {
@@ -362,7 +430,7 @@
       ano.addEventListener("click", function () {
         Object.keys(cured).forEach(function (k) { delete cured[k]; });
         Object.keys(opened).forEach(function (k) { delete opened[k]; });
-        carrierOrder = null; ulozit(); prekreslit();
+        stav.prenosky = null; ulozit(); prekreslit();
       });
       ne.addEventListener("click", function () { prekreslit(); });
       znovu.appendChild(el("p", { "class": "card-p", text: T("znovuOtazka") }));
@@ -415,7 +483,8 @@
     if (B && id === B.id) return renderNarozeniny(B);
     var p = findCase(id);
     if (!p) return renderCekarna();
-    if (!opened[p.id] && (V().prenosky || []).some(function (x) { return x.id === p.id; })) { opened[p.id] = true; ulozit(); }
+    var prekvapeni = (V().zvlastni || []).concat(V().nova || []).some(function (x) { return x.id === p.id; });
+    if (!opened[p.id] && (prekvapeni || (V().prenosky || []).some(function (x) { return x.id === p.id; }))) { opened[p.id] = true; ulozit(); }
     // The surprise patient's own wording instead of „kočka“ (#104); every other case uses the shared strings.
     var ui = Object.assign({}, D.ui || {}, p.texty || {});
     function vcs(v) { return (p.vysetreniCs || {})[v.id] || v.cs; }   // e.g. „Prohlédnout Rádžu“
@@ -423,7 +492,9 @@
     var nodes = [back("#/veterina/ordinace", ui.vetDoCekarny || "Zpět do čekárny"), el("h1", { "class": "screen-title", text: p.jmeno })];
     nodes.push(el("div", { "class": "vet-patient" }, [
       el("img", { src: "images/veterina/" + p.foto + ".webp", alt: p.kocka }),
-      el("div", null, [el("p", { "class": "vet-kocka-line", text: p.kocka }), el("p", { "class": "vet-pribeh", text: p.pribeh })])]));
+      el("div", null, [prekvapeni ? el("p", { "class": "vet-prekvapeni-line" }, [el("strong", { text: ui.vetPrekvapeni || "Překvapení!" }),
+          document.createTextNode(" " + (p.uvod || ui.vetPrekvapeniText || ""))]) : null,
+        el("p", { "class": "vet-kocka-line", text: p.kocka }), el("p", { "class": "vet-pribeh", text: p.pribeh })])]));
     var host = el("div", { "class": "vet-game", "data-case": p.id });
     nodes.push(host);
 
@@ -618,6 +689,8 @@
       }
       if (stav.forma && po && po !== pred) s4.sec.appendChild(el("p", { "class": "vet-povyseni", role: "status", text: fmt(T("povyseni"), { h: jmenoHodnosti(po).toLowerCase() }) }));
       nalepkyOznameni(nove).forEach(function (n) { s4.sec.appendChild(n); });
+      if (poprve && vsichniOsetreni()) s4.sec.appendChild(el("p", { "class": "vet-finale-konec", role: "status" }, [document.createTextNode(T("finale") + " "),
+        el("a", { "class": "part-link", href: "#/veterina/ordinace", text: (ui.vetDoCekarny || "Zpět do čekárny") + " →" })]));
       if (c) s4.sec.appendChild(el("p", null, [el("a", { "class": "part-link", href: "#/veterina/nemoci/" + p.nemoc, "data-karta": p.nemoc,
         text: fmt(ui.readCard || "Přečti si kartičku: {name} →", { name: c.cs }) })]));
       var dalsi = el("button", { type: "button", "class": "quiz-open vet-dalsi", text: ui.vetDalsi || "Další pacient" });
@@ -725,5 +798,5 @@
     return renderStart();
   }
 
-  window.Veterina = { render: render, cured: cured, stav: stav, birthdayToday: birthdayToday, christmasToday: christmasToday, newYearToday: newYearToday, adventSunday: adventSunday, zvuky: zvuky };
+  window.Veterina = { render: render, cured: cured, stav: stav, pristiPrekvapeni: pristiPrekvapeni, birthdayToday: birthdayToday, christmasToday: christmasToday, newYearToday: newYearToday, adventSunday: adventSunday, zvuky: zvuky };
 })();

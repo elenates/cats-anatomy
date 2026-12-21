@@ -74,7 +74,9 @@ L = ["/*",
 " * zvlastni: the surprise patients (#104): like a case, plus otazka, potrebuje {text, proc} (instead of a card), strachSpravne,",
 " *   strachFoto, strachOtazka, strachSpatne, naStul, vim, osetriNadpis, hotovo, odemknout (cured cats needed to show it),",
 " *   texty (the patient's own wording for UI strings, by ui key), vysetreniCs (own names of examinations)",
-" * prenosky: the carrier patients (#113), shown after Rádža is cured: like zvlastni, without the frightened step",
+" * prenosky: the carrier patients (#113): like zvlastni, without the frightened step; one closed carrier at a time (#131)",
+" * nova: the surprise patients of #131 (Bodlinka, koťata, Punťa, sova, Ája): like zvlastni, plus uvod (the tile line), zvuk",
+" *   (sounds/veterina/<zvuk>.mp3: on the table, or in the frightened step), mn (plural wording), rod",
 " * vanoce: the Christmas patient (#118): a case like pripady plus dlazdice, dny [[month, day]], konec, refs",
 " * silvestr: the New Year guest (#118): like zvlastni plus dlazdice, dny [[month, day]], konec, domaci (a pet cat: the general fear texts show too),",
 " *   osetreniNavic, refs",
@@ -101,6 +103,8 @@ L += ["  },", "  zvlastni: ["]
 L.append(",\n".join("    " + js({**{k: v for k, v in z.items() if k not in ("sources", "flags")}, "refs": refs(z["sources"])}) for z in V.ZVLASTNI))
 L += ["  ],", "  prenosky: ["]
 L.append(",\n".join("    " + js({**{k: v for k, v in z.items() if k not in ("sources", "flags")}, "refs": refs(z["sources"])}) for z in V.PRENOSKY))
+L += ["  ],", "  nova: ["]
+L.append(",\n".join("    " + js({**{k: v for k, v in z.items() if k not in ("sources", "flags")}, "refs": refs(z["sources"])}) for z in V.NOVA_PREKVAPENI))
 B = V.NAROZENINY
 A = V.ADVENT
 L += ["  ],", "  narozeniny: " + js({**{k: v for k, v in B.items() if k not in ("sources", "flags")}, "refs": refs(B["sources"])}) + ",",
@@ -110,7 +114,7 @@ L += ["  ],", "  narozeniny: " + js({**{k: v for k, v in B.items() if k not in (
                            "osetreni": V.SILVESTR["osetreni"][0], "osetreniNavic": V.SILVESTR["osetreni"][1], "refs": refs(V.SILVESTR["sources"])}) + ",",
       "  advent: " + js({**{k: v for k, v in A.items() if k not in ("tipy", "flags")},
                          "tipy": [{**{k: v for k, v in x.items() if k != "sources"}, "refs": refs(x["sources"])} for x in A["tipy"]]}) + ",",
-      "  hra: " + js(dict(hodnosti=H.HODNOSTI, prekvapeniPo=H.PREKVAPENI_PO, darky=H.DARKY,
+      "  hra: " + js(dict(hodnosti=H.HODNOSTI, prekvapeniPo=H.PREKVAPENI_PO, prekvapeni=H.PREKVAPENI, darky=H.DARKY,
                           podekovani={k: dict(kdo=v[0], text=v[1], darek=v[2]) for k, v in H.PODEKOVANI.items()},
                           nalepky=H.NALEPKY, texty=H.TEXTY)), "};", ""]
 open(os.path.join(ROOT, "data/veterina.js"), "w", encoding="utf-8").write("\n".join(L))
