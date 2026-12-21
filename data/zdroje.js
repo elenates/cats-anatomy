@@ -485,10 +485,10 @@ window.ATLAS_DATA.zdroje = {
     },
     {
       heading: "Koťata (Na veterině)",
-      parts: [{ text: "Autor: " }, { text: "Valenzuela400", href: "https://commons.wikimedia.org/wiki/File:My_kittens2.jpg" }, { text: ". Zdroj: Wikimedia Commons." }],
+      parts: [{ text: "Autor: " }, { text: "Valenzuela400", href: "https://commons.wikimedia.org/wiki/File:My_kittens3.jpg" }, { text: ". Zdroj: Wikimedia Commons." }],
       licence: [{ text: "Licence: " }, { text: "CC BY-SA 4.0", href: "https://creativecommons.org/licenses/by-sa/4.0/" }, { text: ". Naši upravenou verzi sdílíme pod stejnou licencí." }],
-      changes: [{ text: "Úpravy: zmenšeno a převedeno do formátu WebP; vyříznuto z pozadí a pro vyšetřovací stůl posazeno do košíku, který jsme sami nakreslili." }],
-      figures: [{ cs: "Koťata", file: "images/veterina/pacienti/kotata.webp" }, { cs: "Koťata v košíku na stole", file: "images/veterina/vyrezy/kotata.webp" }]
+      changes: [{ text: "Úpravy: zmenšeno a převedeno do formátu WebP; pro vyšetřovací stůl oříznuto a doplněno o okraj krabice." }],
+      figures: [{ cs: "Koťata", file: "images/veterina/pacienti/kotata.webp" }, { cs: "Koťata v krabici na stole", file: "images/veterina/vyrezy/kotata.webp" }]
     },
     {
       heading: "Pacient Punťa (Na veterině)",
@@ -508,7 +508,7 @@ window.ATLAS_DATA.zdroje = {
       heading: "Pacientka Ája (Na veterině)",
       parts: [{ text: "Autor: " }, { text: "zoofanatic (Flickr)", href: "https://commons.wikimedia.org/wiki/File:Snow_leopard_cub_(9654242595).jpg" }, { text: ". Zdroj: Wikimedia Commons." }],
       licence: [{ text: "Licence: " }, { text: "CC BY 2.0", href: "https://creativecommons.org/licenses/by/2.0/" }, { text: ". Košík a deku jsme nakreslili sami." }],
-      changes: [{ text: "Úpravy: zmenšeno a převedeno do formátu WebP; vyříznuto z pozadí a pro vyšetřovací stůl posazeno do košíku, který jsme sami nakreslili." }],
+      changes: [{ text: "Úpravy: zmenšeno a převedeno do formátu WebP; vyříznuto z pozadí a pro umístění na vyšetřovací stůl vloženo do košíku, který jsme sami nakreslili." }],
       figures: [{ cs: "Pacientka Ája", file: "images/veterina/pacienti/aja.webp" }, { cs: "Pacientka Ája v košíku na stole", file: "images/veterina/vyrezy/aja.webp" }]
     },
     {

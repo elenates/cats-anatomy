@@ -1,4 +1,4 @@
-"""Put a cut-out patient into the drawn basket (Na veterině #131: Ája and the kittens).
+"""Put a cut-out patient into the drawn basket (Na veterině #131: Ája).
 
 The basket is our own drawing in two layers: veterina/kosik-zadni.svg (back rim and the dark inside,
 behind the animal) and veterina/kosik-predni.svg (blanket and basket front, in front of it). The lower
@@ -6,7 +6,6 @@ part of the animal is darkened a little, as if it sat in the basket's shadow.
 
     python3 tools/images/veterina_kosik.py <cut-out.webp> <out.webp> <width> <rim at fraction of height>
     # Ája:    aja-cut.webp    images/veterina/vyrezy/aja.webp    520 0.94   (the rembg u2net cut-out of the head and shoulders)
-    # kittens: kotata-cut.webp images/veterina/vyrezy/kotata.webp 540 0.86
 
 Needs Pillow, numpy and cairosvg.
 """

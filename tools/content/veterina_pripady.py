@@ -717,7 +717,7 @@ NOVA_PREKVAPENI = [
         flags="Vet view (Lenka, 2026-12-20): no single weight guarantees survival or failure, so the texts say „small chance“; deworming is not automatic (by the vet's assessment and a faecal test), so only Speciální krmení is required; daytime activity alone is not an infallible test; release in spring only if healthy.",
     ),
     dict(
-        id="kotata", zvuk="kotata", jmeno="Koťata", kocka="Koťata, asi 10 dní", foto="pacienti/kotata", mn=True,
+        id="kotata", zvuk="kotata", jmeno="Koťata", kocka="Koťata v krabici, asi 10 dní", foto="pacienti/kotata", mn=True,
         pribeh="Slečna Veronika přinesla krabici, ve které pípají čtyři koťata. „Někdo je nechal v krabici u popelnic. Čekala jsem několik hodin, jestli se pro ně nevrátí kočka, ale nepřišla. Jsou studená a pořád pláčou. Doma mám kravské mléko, můžu jim ho dát?“",
         nalezy={"vaha": "Každé kotě váží asi 200 gramů. Je jim asi 10 dní, oči se jim teprve otevírají.",
                 "teplomer": "Koťata jsou prochladlá.",
