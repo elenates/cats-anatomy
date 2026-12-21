@@ -123,7 +123,8 @@ with sync_playwright() as p:
     Z = V["zvlastni"][0]
     pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(150)
     tile = pg.locator(".vet-prekvapeni[data-pacient='radza']")   # after all 32 cats every surprise of #131 is in the waiting room
-    r.ok(len(done) >= Z["odemknout"] and tile.count() == 1 and ui["vetPrekvapeni"] in tile.inner_text() and Z["kocka"] in tile.inner_text(), "surprise patient shown after cures")
+    r.ok(len(done) >= Z["odemknout"] and tile.count() == 1 and ui["vetPrekvapeni"] in tile.inner_text() and ui["vetTajny"] in tile.inner_text(), "surprise patient shown after cures")
+    r.ok("Rádža" not in tile.inner_text() and "tygr" not in tile.inner_text() and tile.locator("img").get_attribute("src") == "images/veterina/prekvapeni.svg", "a closed box: who it is shows only in the Ordinace (#131)")
     try: pg.wait_for_function("() => { const i = document.querySelector(\".vet-prekvapeni[data-pacient='radza'] img\"); return i && i.complete && i.naturalWidth > 0; }", timeout=5000)
     except Exception: pass
     r.ok(tile.locator("img").evaluate("i => i.complete && i.naturalWidth > 0"), "surprise photo loads")
@@ -133,6 +134,7 @@ with sync_playwright() as p:
         pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(60)
     tile.click(); pg.wait_for_timeout(150)
     r.ok(pg.locator(".screen-title").inner_text() == Z["jmeno"] and Z["pribeh"] in pg.locator(".vet-patient").inner_text(), "radza: story")
+    r.ok(pg.locator(".vet-prekvapeni-line").inner_text() == ui["vetPrekvapeni"] + " " + ui["vetPrekvapeniText"], "radza: the surprise line in the Ordinace")
     r.ok(pg.locator(".vet-room-hint").inner_text() == Z["naStul"], "radza: put him on the table")
     pg.wait_for_function("() => { const i = document.querySelector('.vet-cat img'); return i && i.complete && i.naturalWidth > 0; }", timeout=5000)
     pg.click(".vet-cat"); pg.wait_for_timeout(50)

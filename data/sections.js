@@ -128,6 +128,8 @@ window.ATLAS_DATA.ui = {
   vetSkrinka: "Skříňka s nástroji a léky",
   vetPrekvapeni: "Překvapení!",
   vetPrekvapeniText: "Ze zoo přivezli vzácného pacienta.",
+  vetTajny: "Přišel nový pacient. Kdo to asi je? Otevři krabici a uvidíš.",   // a closed surprise patient (#131): who it is shows in the Ordinace
+  vetOtevritPrekvapeni: "Otevřít překvapení",
   vetPrenoskyH: "Kdo je v přepravce?",
   vetPrenoskyText: "Přivezli dvě zavřené přepravky. Vyber si jednu a otevři ji.",
   vetPrenoskaText1: "Přivezli zavřenou přepravku. Otevři ji a uvidíš, kdo v ní je.",   // one closed carrier at a time (#131)

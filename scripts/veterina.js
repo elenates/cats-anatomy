@@ -254,7 +254,14 @@
     nodes.push(el("div", { "class": "screen-head" }, [el("h2", { "class": "vet-h", text: ui.vetCekarna || "Čekárna" }), rnd]));
     nodes.push(el("p", { "class": "fig-note vet-intro", text: podleFormy(ui.vetCekarnaIntro || "") }));
     cekarnaHra(nodes);
+    // #131 (Lenka): a surprise patient comes as a closed box; who it is shows only in the Ordinace, then on the tile too.
     surprises().forEach(function (z) {
+      if (!opened[z.id]) {
+        nodes.push(el("a", { "class": "vet-prekvapeni vet-tajny", href: "#/veterina/ordinace/" + z.id, "data-pacient": z.id, "aria-label": ui.vetOtevritPrekvapeni || "Otevřít překvapení" }, [
+          el("img", { src: "images/veterina/prekvapeni.svg", alt: "" }),
+          el("span", null, [el("strong", { text: ui.vetPrekvapeni || "Překvapení!" }), document.createTextNode(" " + (ui.vetTajny || ""))])]));
+        return;
+      }
       nodes.push(el("a", { "class": "vet-prekvapeni" + (cured[z.id] ? " is-cured" : ""), href: "#/veterina/ordinace/" + z.id, "data-pacient": z.id }, [
         el("img", { src: "images/veterina/" + z.foto + ".webp", alt: "" }),
         el("span", null, [el("strong", { text: ui.vetPrekvapeni || "Překvapení!" }), document.createTextNode(" " + (z.uvod || ui.vetPrekvapeniText || "")),
@@ -463,7 +470,8 @@
     if (B && id === B.id) return renderNarozeniny(B);
     var p = findCase(id);
     if (!p) return renderCekarna();
-    if (!opened[p.id] && (V().prenosky || []).some(function (x) { return x.id === p.id; })) { opened[p.id] = true; ulozit(); }
+    var prekvapeni = (V().zvlastni || []).concat(V().nova || []).some(function (x) { return x.id === p.id; });
+    if (!opened[p.id] && (prekvapeni || (V().prenosky || []).some(function (x) { return x.id === p.id; }))) { opened[p.id] = true; ulozit(); }
     // The surprise patient's own wording instead of „kočka“ (#104); every other case uses the shared strings.
     var ui = Object.assign({}, D.ui || {}, p.texty || {});
     function vcs(v) { return (p.vysetreniCs || {})[v.id] || v.cs; }   // e.g. „Prohlédnout Rádžu“
@@ -471,7 +479,9 @@
     var nodes = [back("#/veterina/ordinace", ui.vetDoCekarny || "Zpět do čekárny"), el("h1", { "class": "screen-title", text: p.jmeno })];
     nodes.push(el("div", { "class": "vet-patient" }, [
       el("img", { src: "images/veterina/" + p.foto + ".webp", alt: p.kocka }),
-      el("div", null, [el("p", { "class": "vet-kocka-line", text: p.kocka }), el("p", { "class": "vet-pribeh", text: p.pribeh })])]));
+      el("div", null, [prekvapeni ? el("p", { "class": "vet-prekvapeni-line" }, [el("strong", { text: ui.vetPrekvapeni || "Překvapení!" }),
+          document.createTextNode(" " + (p.uvod || ui.vetPrekvapeniText || ""))]) : null,
+        el("p", { "class": "vet-kocka-line", text: p.kocka }), el("p", { "class": "vet-pribeh", text: p.pribeh })])]));
     var host = el("div", { "class": "vet-game", "data-case": p.id });
     nodes.push(host);
 

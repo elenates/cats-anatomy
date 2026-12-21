@@ -640,6 +640,8 @@ a.menu-card:active {
 .vet-prekvapeni img { width: 110px; height: 80px; object-fit: cover; border-radius: 10px; }
 .vet-prekvapeni .vet-jmeno { display: block; margin-top: 4px; padding: 0; }
 .vet-prekvapeni img { flex-shrink: 0; }
+.vet-tajny img { object-fit: contain; background: #fff8e8; }
+.vet-prekvapeni-line { margin: 0 0 6px; color: #8a4b00; }
 .vet-prekvapeni:hover, .vet-prekvapeni:focus-visible { background: #ffe9b3; }
 .vet-narozeniny { background: #fde7f0; border-color: #b5562a; }
 .vet-narozeniny img { object-fit: contain; background: #fff; }

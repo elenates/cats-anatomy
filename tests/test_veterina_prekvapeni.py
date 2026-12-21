@@ -44,10 +44,14 @@ with sync_playwright() as p:
             text = ui["vetPrenoskaText1"] if n == 7 else ui["vetPrenoskyText"]
             r.ok(text in box.inner_text() and box.locator("img[src$='prepravka.svg']").count() == due.count("prenoska") and
                  all(x not in box.inner_text() for x in ("Šuma", "Fred")), f"{n} cured: closed carrier(s), nothing given away")
+        tx = pg.locator(".vet-ordinace, main").first.inner_text()
+        r.ok(all(z["jmeno"] not in tx and z["uvod"] not in tx for z in V["nova"]) and V["zvlastni"][0]["jmeno"] not in tx, f"{n} cured: the waiting room gives away no surprise patient")
+        r.ok(pg.locator(".vet-tajny").count() == len(want), f"{n} cured: every surprise patient is a closed box")
         if n == 11:
             t = pg.locator("[data-pacient='bodlinka']")
-            r.ok(NOVA["bodlinka"]["uvod"] in t.inner_text() and ui["vetPrekvapeni"] in t.inner_text() and NOVA["bodlinka"]["kocka"] in t.inner_text(), "11 cured: Bodlinka's own tile line")
-            r.ok(t.locator("img").evaluate("i => i.complete && i.naturalWidth > 0") or pg.wait_for_timeout(300) or t.locator("img").evaluate("i => i.naturalWidth > 0"), "Bodlinka's tile photo loads")
+            r.ok(ui["vetPrekvapeni"] in t.inner_text() and ui["vetTajny"] in t.inner_text() and t.get_attribute("aria-label") == ui["vetOtevritPrekvapeni"], "11 cured: Bodlinka's closed box")
+            pg.wait_for_timeout(200)
+            r.ok(t.locator("img").evaluate("i => i.complete && i.naturalWidth > 0"), "the box picture loads")
             pg.screenshot(path=shot("veterina-prekvapeni-11.png"), full_page=True)
 
     # Who is in which carrier is kept for the round, also after a reload; the first one opened stays open
@@ -75,6 +79,7 @@ with sync_playwright() as p:
         pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(80)
         pg.click(f"[data-pacient='{z['id']}']"); pg.wait_for_timeout(150)
         r.ok(pg.locator(".screen-title").inner_text() == z["jmeno"] and z["pribeh"] in pg.locator(".vet-patient").inner_text(), f"{z['id']}: story")
+        r.ok(pg.locator(".vet-prekvapeni-line").inner_text() == ui["vetPrekvapeni"] + " " + z["uvod"], f"{z['id']}: its surprise line in the Ordinace")
         r.ok(pg.locator(".vet-patient img").evaluate("i => i.complete && i.naturalWidth > 0"), f"{z['id']}: photo loads")
         r.ok(pg.locator(".vet-room-hint").inner_text() == z["naStul"], f"{z['id']}: put on the table")
         r.ok(pg.locator(".vet-cat").get_attribute("aria-label") == z["texty"]["vetPolozit"], f"{z['id']}: own words for the table")
@@ -128,7 +133,8 @@ with sync_playwright() as p:
         r.ok(pg.locator(".vet-finale-konec").count() == 0, f"{z['id']}: no finale line while others wait")
         pg.screenshot(path=shot(f"veterina-{z['id']}.png"), full_page=True)
         pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(80)
-        r.ok(pg.locator(f"[data-pacient='{z['id']}'].is-cured .vet-tlapka").count() == 1, f"{z['id']}: a paw on its tile")
+        t = pg.locator(f"[data-pacient='{z['id']}']")
+        r.ok(t.locator(".vet-tlapka").count() == 1 and "is-cured" in t.get_attribute("class") and z["uvod"] in t.inner_text() and z["kocka"] in t.inner_text(), f"{z['id']}: opened tile with its line, name and a paw")
         r.ok(all(os.path.exists(os.path.join(ROOT, "sounds", "veterina", x + ".mp3")) for x in set(log())), "sound files exist")
 
     # The last patient of the round: the finale line at the end of the case
