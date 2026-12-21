@@ -18,35 +18,41 @@ with sync_playwright() as p:
     ids = [c["id"] for c in V["pripady"]]
     r.ok([n for n, _ in PLAN] == sorted(n for n, _ in PLAN) and PLAN[-1][0] < len(ids), "the schedule goes up and ends before the last cat")
 
-    def cure(n):   # the first n cats cured in this round
-        pg.evaluate("n => { Object.keys(Veterina.cured).forEach(k => delete Veterina.cured[k]); ATLAS_DATA.veterina.pripady.slice(0, n).forEach(p => { Veterina.cured[p.id] = true; }); }", n)
+    # cure(n, upto): the first n cats cured; the surprises before plan index `upto` treated (None: those that came before n)
+    def cure(n, upto=0):
+        pg.evaluate("""([n, upto]) => { const V = ATLAS_DATA.veterina, P = V.hra.prekvapeni;
+            Object.keys(Veterina.cured).forEach(k => delete Veterina.cured[k]);
+            V.pripady.slice(0, n).forEach(p => { Veterina.cured[p.id] = true; });
+            let k = 0; const nos = Veterina.stav.prenosky || [];
+            P.forEach((x, i) => { const id = x[1] === 'prenoska' ? nos[k++] : x[1]; if (upto === null ? x[0] < n : i < upto) Veterina.cured[id] = true; }); }""", [n, upto])
         pg.goto(url("/veterina/ordinace/" + ids[0])); pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(120)
     def tiles(): return pg.eval_on_selector_all(".vet-prekvapeni:not(.vet-narozeniny):not(.vet-vanoce):not(.vet-silvestr)", "els => els.map(e => e.dataset.pacient)")
+    def nic_neprozrazeno(n):
+        tx = pg.locator("main").first.inner_text()
+        r.ok(all(z["jmeno"] not in tx and z["uvod"] not in tx for z in V["nova"]) and V["zvlastni"][0]["jmeno"] not in tx, f"{n} cured: the waiting room gives away no surprise patient")
+    def odpocet(n, cil, od):
+        zbyva = cil - n; word = "zbývají" if 2 <= zbyva <= 4 else "zbývá"
+        r.ok(pg.locator(".vet-slot").count() == cil - od and pg.locator(".vet-slot.is-full").count() == n - od and
+             f"{word} {zbyva} " in pg.locator(".vet-do-prekvapeni").inner_text(), f"{n} cured: paw slots count down to the next surprise at {cil}")
+    pg.evaluate("Veterina.stav.prenosky")   # drawn on the first render
 
-    # The schedule, threshold by threshold
+    # A: the child treats every surprise as soon as it comes: one surprise at each threshold, none in between
     for n in range(0, len(ids) + 1):
-        cure(n)
-        due = [pid for k, pid in PLAN if n >= k]
-        want = [pid for pid in due if pid != "prenoska"]
-        r.ok(tiles() == want, f"{n} cured: surprise patients {tiles()} == {want}")
-        r.ok(pg.locator(".vet-prenoska").count() == due.count("prenoska"), f"{n} cured: {due.count('prenoska')} carriers")
+        cure(n, None)
+        due = [(k, pid) for k, pid in PLAN if k == n]
+        r.ok(tiles() == [pid for _, pid in due if pid != "prenoska"], f"A {n} cured: surprise patients {tiles()}")
+        r.ok(pg.locator(".vet-prenoska").count() == sum(1 for _, pid in due if pid == "prenoska"), f"A {n} cured: carriers")
+        r.ok(len(tiles()) + pg.locator(".vet-prenoska").count() <= 1, f"A {n} cured: at most one surprise in the waiting room")
+        r.ok(pg.locator(".vet-tajny").count() == len(tiles()), f"A {n} cured: a surprise patient is a closed box")
+        nic_neprozrazeno(n)
         nxt = [k for k, _ in PLAN if k > n]
-        if nxt:
-            prev = max([0] + [k for k, _ in PLAN if k <= n])
-            zbyva = nxt[0] - n
-            word = "zbývají" if 2 <= zbyva <= 4 else "zbývá"
-            r.ok(pg.locator(".vet-slot").count() == nxt[0] - prev and pg.locator(".vet-slot.is-full").count() == n - prev and
-                 f"{word} {zbyva} " in pg.locator(".vet-do-prekvapeni").inner_text(), f"{n} cured: paw slots count down to the next surprise at {nxt[0]}")
-        else:
-            r.ok(pg.locator(".vet-do-prekvapeni").count() == 0, f"{n} cured: no next surprise")
+        if nxt: odpocet(n, nxt[0], max([0] + [k for k, _ in PLAN if k <= n]))
+        else: r.ok(pg.locator(".vet-do-prekvapeni").count() == 0, f"A {n} cured: no next surprise")
         if n in (7, 15):
             box = pg.locator(".vet-prenosky")
-            text = ui["vetPrenoskaText1"] if n == 7 else ui["vetPrenoskyText"]
-            r.ok(text in box.inner_text() and box.locator("img[src$='prepravka.svg']").count() == due.count("prenoska") and
-                 all(x not in box.inner_text() for x in ("Šuma", "Fred")), f"{n} cured: closed carrier(s), nothing given away")
-        tx = pg.locator(".vet-ordinace, main").first.inner_text()
-        r.ok(all(z["jmeno"] not in tx and z["uvod"] not in tx for z in V["nova"]) and V["zvlastni"][0]["jmeno"] not in tx, f"{n} cured: the waiting room gives away no surprise patient")
-        r.ok(pg.locator(".vet-tajny").count() == len(want), f"{n} cured: every surprise patient is a closed box")
+            r.ok(ui["vetPrenoskaText1"] in box.inner_text() and box.locator("img[src$='prepravka.svg']").count() == 1 and
+                 all(x not in box.inner_text() for x in ("Šuma", "Fred")), f"A {n} cured: one closed carrier, nothing given away")
+            r.ok(box.locator(".vet-jmeno").inner_text() == ui["vetPrenoska"].replace("{n}", "1" if n == 7 else "2"), f"A {n} cured: carrier number")
         if n == 11:
             t = pg.locator("[data-pacient='bodlinka']")
             r.ok(ui["vetPrekvapeni"] in t.inner_text() and ui["vetTajny"] in t.inner_text() and t.get_attribute("aria-label") == ui["vetOtevritPrekvapeni"], "11 cured: Bodlinka's closed box")
@@ -54,16 +60,31 @@ with sync_playwright() as p:
             r.ok(t.locator("img").evaluate("i => i.complete && i.naturalWidth > 0"), "the box picture loads")
             pg.screenshot(path=shot("veterina-prekvapeni-11.png"), full_page=True)
 
-    # Who is in which carrier is kept for the round, also after a reload; the first one opened stays open
-    cure(7)
+    # B: the child leaves Rádža waiting: the next surprises wait behind her, the countdown stops once the next is earned
+    for n in range(3, len(ids) + 1):
+        cure(n, 0)
+        r.ok(tiles() == ["radza"] and pg.locator(".vet-prenoska").count() == 0, f"B {n} cured: only Rádža waits")
+        if n < 7: odpocet(n, 7, 3)
+        else: r.ok(pg.locator(".vet-do-prekvapeni").count() == 0, f"B {n} cured: no countdown, the carrier waits for Rádža")
+    cure(20, 1)
+    r.ok(pg.locator(".vet-prenoska").count() == 1 and tiles() == [], "Rádža treated: the carrier comes next")
+    cure(20, 3)
+    r.ok(pg.locator(".vet-prenoska").count() == 1 and tiles() == [] and pg.locator(".vet-prenoska .vet-jmeno").inner_text() == ui["vetPrenoska"].replace("{n}", "2"), "then the second carrier")
+
+    # Who is in which carrier is kept for the round, also after a reload; an opened one shows who it is
+    cure(7, 1)
     first = pg.evaluate("Veterina.stav.prenosky[0]")
     pg.click(".vet-prenoska"); pg.wait_for_timeout(150)
     r.ok(pg.evaluate("location.hash").endswith("/" + first), f"the first carrier holds {first}")
     pg.reload(); pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(200)
-    r.ok(pg.locator(".vet-prenoska").count() == 1 and pg.locator(".vet-prenoska.is-open").get_attribute("data-pacient") == first, "after a reload: the same carrier, still open")
-    cure(15)
-    r.ok(pg.locator(".vet-prenoska").count() == 2 and pg.locator(".vet-prenoska.is-open").count() == 1 and pg.locator(".vet-prenoska:not(.is-open)").get_attribute("data-pacient") != first, "15 cured: the second carrier is the other animal")
-    r.ok(ui["vetPrenoskaText1"] in pg.locator(".vet-prenosky").inner_text(), "one closed carrier: the singular line")
+    r.ok(pg.locator(".vet-prenoska.is-open").get_attribute("data-pacient") == first and pg.evaluate("Veterina.stav.prenosky[0]") == first, "after a reload: the same carrier, still open")
+    cure(15, 3)
+    r.ok(pg.locator(".vet-prenoska:not(.is-open)").get_attribute("data-pacient") != first, "15 cured: the second carrier is the other animal")
+    # An opened surprise patient that is not treated yet shows who it is
+    cure(11, 2)
+    pg.click("[data-pacient='bodlinka']"); pg.wait_for_timeout(150); pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(150)
+    t = pg.locator("[data-pacient='bodlinka']")
+    r.ok(t.count() == 1 and "vet-tajny" not in t.get_attribute("class") and NOVA["bodlinka"]["uvod"] in t.inner_text() and NOVA["bodlinka"]["kocka"] in t.inner_text(), "an opened surprise shows its photo, line and name")
 
     # Náhodný pacient never picks a new surprise patient
     cure(len(ids) - 1)
@@ -75,8 +96,9 @@ with sync_playwright() as p:
     # Each new surprise patient played through
     zv = pg.evaluate("() => { try { localStorage.removeItem('vet-zvuky') } catch (e) {} }")
     def log(): return pg.evaluate("Veterina.zvuky.slice()")
+    order = [pid for _, pid in PLAN]
     for z in V["nova"]:
-        pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(80)
+        cure(len(ids) - 1, order.index(z["id"]))   # every surprise before it treated: it is the one in the waiting room
         pg.click(f"[data-pacient='{z['id']}']"); pg.wait_for_timeout(150)
         r.ok(pg.locator(".screen-title").inner_text() == z["jmeno"] and z["pribeh"] in pg.locator(".vet-patient").inner_text(), f"{z['id']}: story")
         r.ok(pg.locator(".vet-prekvapeni-line").inner_text() == ui["vetPrekvapeni"] + " " + z["uvod"], f"{z['id']}: its surprise line in the Ordinace")
@@ -133,8 +155,9 @@ with sync_playwright() as p:
         r.ok(pg.locator(".vet-finale-konec").count() == 0, f"{z['id']}: no finale line while others wait")
         pg.screenshot(path=shot(f"veterina-{z['id']}.png"), full_page=True)
         pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(80)
-        t = pg.locator(f"[data-pacient='{z['id']}']")
-        r.ok(t.locator(".vet-tlapka").count() == 1 and "is-cured" in t.get_attribute("class") and z["uvod"] in t.inner_text() and z["kocka"] in t.inner_text(), f"{z['id']}: opened tile with its line, name and a paw")
+        r.ok(pg.locator(f"[data-pacient='{z['id']}']").count() == 0, f"{z['id']}: treated, it leaves the waiting room")
+        nx = order[order.index(z["id"]) + 1] if order.index(z["id"]) + 1 < len(order) else None
+        r.ok(nx is None or pg.locator(".vet-prenoska" if nx == "prenoska" else f"[data-pacient='{nx}']").count() == 1, f"{z['id']}: the next surprise ({nx}) comes, as it is already earned")
         r.ok(all(os.path.exists(os.path.join(ROOT, "sounds", "veterina", x + ".mp3")) for x in set(log())), "sound files exist")
 
     # The last patient of the round: the finale line at the end of the case
@@ -174,7 +197,7 @@ with sync_playwright() as p:
 
     # Začít znovu: a new draw of the carriers, the schedule from the start
     pg.click(".vet-znovu-btn"); pg.click(".vet-znovu-ano"); pg.wait_for_timeout(150)
-    r.ok(pg.evaluate("Veterina.stav.prenosky") is None and pg.locator(".vet-finale").count() == 0 and tiles() == [] and pg.locator(".vet-prenoska").count() == 0, "a new round: no surprises, no finale, carriers drawn again later")
+    r.ok(sorted(pg.evaluate("Veterina.stav.prenosky")) == sorted(P) and pg.locator(".vet-finale").count() == 0 and tiles() == [] and pg.locator(".vet-prenoska").count() == 0, "a new round: no surprises, no finale, the carriers drawn again")
 
     # Phone: the finale and the diploma fit
     ph = r.watch(b.new_page(viewport=VIEWPORTS["phone"]))

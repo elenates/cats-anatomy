@@ -126,13 +126,28 @@
   function podleFormy(t) { return stav.forma ? String(t).replace(/(\S+?)l\/a\b/g, function (_, z) { return z + (stav.forma === "f" ? "la" : "l"); }) : t; }
   function prekreslit() { try { window.dispatchEvent(new HashChangeEvent("hashchange")); } catch (e) { location.reload(); } }
   function findCase(id) { return V().pripady.concat(V().zvlastni || [], V().prenosky || [], V().nova || [], V().vanoce ? [V().vanoce] : [], V().silvestr ? [V().silvestr] : []).filter(function (p) { return p.id === id; })[0]; }
-  // The surprises (#131, Lenka 2026-12-20): one at a time over the round, at the thresholds in hra.prekvapeni
-  // ([cured cats in the round, id]); „prenoska“ is a closed carrier, any other id a surprise patient (Rádža, the new ones).
+  // The surprises (#131, Lenka 2026-12-20/21): at the thresholds in hra.prekvapeni ([cured cats in the round, id]);
+  // „prenoska“ is a closed carrier, any other id a surprise patient (Rádža, the new ones). Only one surprise is in the
+  // waiting room at a time: the next comes once its threshold is reached and the one before it is treated; treated
+  // surprises leave the waiting room (they are on the finale diploma).
   function curedCount() { return V().pripady.filter(function (p) { return cured[p.id]; }).length; }
   function plan() { return H().prekvapeni || []; }
-  function unlocked() { var n = curedCount(); return plan().filter(function (x) { return n >= x[0]; }); }
   function surprisePatient(id) { return (V().zvlastni || []).concat(V().nova || []).filter(function (p) { return p.id === id; })[0]; }
-  function surprises() { return unlocked().map(function (x) { return x[1] === "prenoska" ? null : surprisePatient(x[1]); }).filter(Boolean); }
+  // Who is in which carrier is drawn once per round and kept (stav.prenosky), so a reload does not swap them.
+  function poradi() {
+    var ids = (V().prenosky || []).map(function (p) { return p.id; }), o = stav.prenosky, k = 0;
+    if (ids.length && (!o || o.length !== ids.length || ids.some(function (id) { return o.indexOf(id) < 0; }))) { stav.prenosky = shuffle(ids); ulozit(); }
+    return plan().map(function (x) {
+      var c = x[1] === "prenoska", p = c ? findCase((stav.prenosky || [])[k++]) : surprisePatient(x[1]);
+      return { at: x[0], prenoska: c, n: c ? k : 0, p: p };
+    }).filter(function (x) { return x.p; });
+  }
+  function aktualni() {
+    var n = curedCount(), L = poradi();
+    for (var i = 0; i < L.length; i++) { if (cured[L[i].p.id]) continue; return n >= L[i].at ? L[i] : null; }
+    return null;
+  }
+  function surprises() { var a = aktualni(); return a && !a.prenoska ? [a.p] : []; }
   // Sounds (#113): only after a tap, a button switches them off. Sick cats meow on the table (two recordings,
   // taken in turn by the order of the cases), frightened cats hiss, cured cats purr (two recordings in turn; the third one Lenka picked was too low to hear on laptop and phone speakers),
   // Rádža growls when frightened. Healthy visits do not meow. Šuma calls on the table (a Eurasian lynx, Yle) and purrs when treated (a domestic cat's purr as a stand-in: no free lynx purr exists); Fred chatters when treated. Silvestr (New Year) hears fireworks when he is put on the table and purrs when treated.
@@ -165,23 +180,21 @@
     show(); return b;
   }
 
-  // The carrier patients (#113): closed carriers in the waiting room; the child does not know who is inside.
-  // Since #131 one carrier comes at each „prenoska“ threshold. Who is in which carrier is drawn once per round and kept
-  // (stav.prenosky), so a reload does not swap them.
+  // The carrier patients (#113): a closed carrier in the waiting room; the child does not know who is inside (#131: one at a time).
   var opened = stav.otevreno;
-  // The next surprise and how many cats are left to it in this round (the paw slots in the waiting room).
+  // The next surprise and how many cats are left to it (the paw slots in the waiting room). No countdown while the
+  // next surprise is already earned and only waits for the one in the waiting room to be treated.
   function pristiPrekvapeni() {
-    var n = curedCount(), od = 0, P = plan();
-    for (var i = 0; i < P.length; i++) { if (n < P[i][0]) return { od: od, cil: P[i][0], n: n }; od = P[i][0]; }
+    var n = curedCount(), L = poradi(), od = 0, ceka = false;
+    for (var i = 0; i < L.length; i++) {
+      var x = L[i];
+      if (cured[x.p.id]) { od = x.at; continue; }
+      if (n >= x.at) { if (ceka) return null; ceka = true; od = x.at; continue; }
+      return { od: Math.min(od, n), cil: x.at, n: n };
+    }
     return null;
   }
-  function carriers() {
-    var k = unlocked().filter(function (x) { return x[1] === "prenoska"; }).length;
-    if (!k) return [];
-    var ids = (V().prenosky || []).map(function (p) { return p.id; }), o = stav.prenosky;
-    if (!o || o.length !== ids.length || ids.some(function (id) { return o.indexOf(id) < 0; })) { stav.prenosky = shuffle(ids); ulozit(); }
-    return stav.prenosky.slice(0, k).map(findCase);
-  }
+  function carriers() { var a = aktualni(); return a && a.prenoska ? [a] : []; }
   // Everyone in the round is cured: the regular cats and every surprise (#131 finale).
   function vsichniOsetreni() {
     return V().pripady.concat(V().zvlastni || [], V().prenosky || [], V().nova || []).every(function (p) { return cured[p.id]; });
@@ -299,12 +312,12 @@
     }
     var C = carriers();
     if (C.length) {
-      var zavrene = C.filter(function (p) { return !opened[p.id]; }).length;
+      var zavrene = C.filter(function (x) { return !opened[x.p.id]; }).length;
       nodes.push(el("section", { "class": "vet-prenosky", "aria-label": ui.vetPrenoskyH || "Kdo je v přepravce?" }, [
         el("p", null, [el("strong", { text: (ui.vetPrekvapeni || "Překvapení!") + " " + (ui.vetPrenoskyH || "Kdo je v přepravce?") }),
-          document.createTextNode(zavrene === 1 ? " " + (ui.vetPrenoskaText1 || "") : zavrene > 1 ? " " + (ui.vetPrenoskyText || "") : "")]),
-        el("ul", { "class": "vet-cekarna" }, C.map(function (p, i) {
-          var n = { n: i + 1 }, open = opened[p.id];
+          document.createTextNode(zavrene ? " " + (ui.vetPrenoskaText1 || "") : "")]),
+        el("ul", { "class": "vet-cekarna" }, C.map(function (x) {
+          var p = x.p, n = { n: x.n }, open = opened[p.id];
           var a = el("a", { "class": "vet-pacient vet-prenoska" + (open ? " is-open" : "") + (cured[p.id] ? " is-cured" : ""),
             href: "#/veterina/ordinace/" + p.id, "data-pacient": p.id, "aria-label": open ? p.kocka : fmt(ui.vetOtevrit || "Otevřít {n}. přepravku", n) },
             open ? [el("img", { src: "images/veterina/" + p.foto + ".webp", alt: "" }), el("span", { "class": "vet-jmeno", text: p.jmeno }),

@@ -179,13 +179,15 @@ with sync_playwright() as p:
     pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(150)
     P = {x["id"]: x for x in V["prenosky"]}
     box = pg.locator(".vet-prenosky")
-    r.ok(box.count() == 1 and ui["vetPrenoskyH"] in box.inner_text() and box.locator(".vet-prenoska").count() == len(P), "carriers in the waiting room after Rádža")
-    r.ok(all(x["jmeno"] not in box.inner_text() for x in P.values()) and box.locator("img[src$='prepravka.svg']").count() == len(P), "the carriers are closed: no names, no photos")
+    r.ok(box.count() == 1 and ui["vetPrenoskyH"] in box.inner_text() and box.locator(".vet-prenoska").count() == 1, "one carrier in the waiting room after Rádža (#131)")
+    r.ok(all(x["jmeno"] not in box.inner_text() for x in P.values()) and box.locator("img[src$='prepravka.svg']").count() == 1, "the carrier is closed: no name, no photo")
+    r.ok(pg.locator("[data-pacient='radza']").count() == 0, "treated Rádža has left the waiting room")
     r.ok(box.locator(".vet-prenoska").first.get_attribute("aria-label") == ui["vetOtevrit"].replace("{n}", "1"), "a closed carrier is named for the screen reader")
     for i in range(len(P)):
+        if i == 1: pg.evaluate("Veterina.cured.bodlinka = true")   # Bodlinka comes between the two carriers
         pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(120)
         closed = pg.locator(".vet-prenoska:not(.is-open)")
-        r.ok(closed.count() == len(P) - i, f"carrier {i + 1}: the opened ones stay open")
+        r.ok(closed.count() == 1 and pg.locator(".vet-prenoska").count() == 1, f"carrier {i + 1}: one closed carrier at a time")
         closed.first.click(); pg.wait_for_timeout(150)
         Q = P[pg.evaluate("location.hash").split("/")[-1]]
         r.ok(pg.locator(".screen-title").inner_text() == Q["jmeno"] and Q["pribeh"] in pg.locator(".vet-patient").inner_text(), f"{Q['id']}: story")
@@ -220,7 +222,7 @@ with sync_playwright() as p:
         r.ok(not kl, f"{Q['id']}: the game never calls it a cat {kl}")
         pg.screenshot(path=shot(f"veterina-{Q['id']}.png"), full_page=True)
     pg.goto(url("/veterina/ordinace")); pg.wait_for_timeout(150)
-    r.ok(pg.locator(".vet-prenoska.is-open.is-cured").count() == len(P) and pg.locator(".vet-prenosky .vet-tlapka").count() == len(P), "both carrier patients open with a paw")
+    r.ok(all(pg.evaluate(f"Veterina.cured['{k}']") for k in P) and pg.locator(".vet-prenoska").count() == 0, "both carrier patients treated; they leave the waiting room")
     for _ in range(10):
         pg.click(".vet-random"); pg.wait_for_timeout(50)
         r.ok(pg.evaluate("location.hash").split("/")[-1] not in list(P) + [V["narozeniny"]["id"], V["vanoce"]["id"], V["silvestr"]["id"]], "Náhodný pacient never picks a carrier patient, the birthday guest, the Christmas or the New Year patient")
@@ -451,7 +453,7 @@ with sync_playwright() as p:
     ph = r.watch(b.new_page(viewport=VIEWPORTS["phone"]))
     ph.goto(url("/veterina/ordinace")); ph.wait_for_timeout(300)
     r.ok(ph.evaluate("document.documentElement.scrollWidth") <= 392, "phone waiting room: no sideways scroll")
-    ph.evaluate("ATLAS_DATA.veterina.pripady.slice(0, 7).forEach(p => { Veterina.cured[p.id] = true; })"); ph.goto(url("/veterina/ordinace/mourek")); ph.goto(url("/veterina/ordinace")); ph.wait_for_timeout(800)
+    ph.evaluate("ATLAS_DATA.veterina.pripady.slice(0, 7).forEach(p => { Veterina.cured[p.id] = true; }); Veterina.cured.radza = true;"); ph.goto(url("/veterina/ordinace/mourek")); ph.goto(url("/veterina/ordinace")); ph.wait_for_timeout(800)
     r.ok(ph.locator(".vet-prenosky").count() == 1 and ph.evaluate("document.documentElement.scrollWidth") <= 392, "phone: carriers fit the screen")
     ph.goto(url("/veterina/ordinace?datum=2026-12-20")); ph.wait_for_timeout(300)
     r.ok(ph.locator(".vet-advent").count() == 1 and ph.evaluate("document.documentElement.scrollWidth") <= 392, "phone: the Advent wreath fits the screen")
