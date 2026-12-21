@@ -477,6 +477,41 @@ window.ATLAS_DATA.zdroje = {
       figures: [{ cs: "Pacient Fred", file: "images/veterina/pacienti/fred.webp" }, { cs: "Pacient Fred na stole", file: "images/veterina/vyrezy/fred.webp" }]
     },
     {
+      heading: "Pacientka Bodlinka (Na veterině)",
+      parts: [{ text: "Autor: " }, { text: "Francesco Canu", href: "https://commons.wikimedia.org/wiki/File:Young_Erinaceus_europaeus.jpg" }, { text: ". Zdroj: Wikimedia Commons." }],
+      licence: [{ text: "Licence: " }, { text: "CC BY-SA 3.0", href: "https://creativecommons.org/licenses/by-sa/3.0/" }, { text: ". Naši upravenou verzi sdílíme pod stejnou licencí." }],
+      changes: [{ text: "Úpravy: zmenšeno a převedeno do formátu WebP; vyříznuto z pozadí pro umístění na vyšetřovací stůl." }],
+      figures: [{ cs: "Pacientka Bodlinka", file: "images/veterina/pacienti/bodlinka.webp" }, { cs: "Pacientka Bodlinka na stole", file: "images/veterina/vyrezy/bodlinka.webp" }]
+    },
+    {
+      heading: "Koťata (Na veterině)",
+      parts: [{ text: "Autor: " }, { text: "Valenzuela400", href: "https://commons.wikimedia.org/wiki/File:My_kittens3.jpg" }, { text: ". Zdroj: Wikimedia Commons." }],
+      licence: [{ text: "Licence: " }, { text: "CC BY-SA 4.0", href: "https://creativecommons.org/licenses/by-sa/4.0/" }, { text: ". Naši upravenou verzi sdílíme pod stejnou licencí." }],
+      changes: [{ text: "Úpravy: zmenšeno a převedeno do formátu WebP; pro vyšetřovací stůl oříznuto a doplněno o okraj krabice." }],
+      figures: [{ cs: "Koťata", file: "images/veterina/pacienti/kotata.webp" }, { cs: "Koťata v krabici na stole", file: "images/veterina/vyrezy/kotata.webp" }]
+    },
+    {
+      heading: "Pacient Punťa (Na veterině)",
+      parts: [{ text: "Autor: " }, { text: "Laviolettajack", href: "https://commons.wikimedia.org/wiki/File:Smooth_Jack_Russell_Terrier.jpg" }, { text: ". Zdroj: Wikimedia Commons." }],
+      licence: [{ text: "Licence: " }, { text: "CC BY-SA 4.0", href: "https://creativecommons.org/licenses/by-sa/4.0/" }, { text: ". Naši upravenou verzi sdílíme pod stejnou licencí." }],
+      changes: [{ text: "Úpravy: zmenšeno a převedeno do formátu WebP; vyříznuto z pozadí pro umístění na vyšetřovací stůl." }],
+      figures: [{ cs: "Pacient Punťa", file: "images/veterina/pacienti/punta.webp" }, { cs: "Pacient Punťa na stole", file: "images/veterina/vyrezy/punta.webp" }]
+    },
+    {
+      heading: "Pacientka Sova (Na veterině)",
+      parts: [{ text: "Autor: " }, { text: "Michael Gäbler", href: "https://commons.wikimedia.org/wiki/File:Strix_aluco_(Linnaeus,_1758).jpg" }, { text: ". Zdroj: Wikimedia Commons." }],
+      licence: [{ text: "Licence: " }, { text: "CC BY 3.0", href: "https://creativecommons.org/licenses/by/3.0/" }, { text: "." }],
+      changes: [{ text: "Úpravy: zmenšeno a převedeno do formátu WebP; vyříznuto z pozadí pro umístění na vyšetřovací stůl." }],
+      figures: [{ cs: "Pacientka Sova", file: "images/veterina/pacienti/sova.webp" }, { cs: "Pacientka Sova na stole", file: "images/veterina/vyrezy/sova.webp" }]
+    },
+    {
+      heading: "Pacientka Ája (Na veterině)",
+      parts: [{ text: "Autor: " }, { text: "zoofanatic (Flickr)", href: "https://commons.wikimedia.org/wiki/File:Snow_leopard_cub_(9654242595).jpg" }, { text: ". Zdroj: Wikimedia Commons." }],
+      licence: [{ text: "Licence: " }, { text: "CC BY 2.0", href: "https://creativecommons.org/licenses/by/2.0/" }, { text: ". Košík a deku jsme nakreslili sami." }],
+      changes: [{ text: "Úpravy: zmenšeno a převedeno do formátu WebP; vyříznuto z pozadí a pro umístění na vyšetřovací stůl vloženo do košíku, který jsme sami nakreslili." }],
+      figures: [{ cs: "Pacientka Ája", file: "images/veterina/pacienti/aja.webp" }, { cs: "Pacientka Ája v košíku na stole", file: "images/veterina/vyrezy/aja.webp" }]
+    },
+    {
       heading: "Pacientka Hvězdička (Na veterině)",
       parts: [{ text: "Autor: " }, { text: "Jessie Tarbox Beals, asi 1907", href: "https://commons.wikimedia.org/wiki/File:White_cat_beneath_a_Christmas_tree,_ca._1907_(15337485476).jpg" }, { text: ". Zdroj: Schlesinger Library, Harvard University, přes Wikimedia Commons." }],
       licence: [{ text: "Licence: volné dílo (public domain)." }],
@@ -563,6 +598,41 @@ window.ATLAS_DATA.zdroje = {
       licence: [{ text: "Licence: volné dílo (public domain)." }],
       changes: [{ text: "Úpravy: zkráceno, hlasitost sjednocena s ostatními zvuky a převedeno do formátu MP3." }],
       figures: [{ cs: "Ohňostroj", file: "sounds/veterina/ohnostroj.mp3" }]
+    },
+    {
+      heading: "Funění ježka (Na veterině)",
+      parts: [{ text: "Autor: " }, { text: "fthgurdy", href: "https://freesound.org/people/fthgurdy/sounds/528183/" }, { text: ". Zdroj: Freesound." }],
+      licence: [{ text: "Licence: " }, { text: "CC0", href: "https://creativecommons.org/publicdomain/zero/1.0/" }, { text: " (volné dílo)." }],
+      changes: [{ text: "Úpravy: zkráceno, hlasitost sjednocena s ostatními zvuky a převedeno do formátu MP3." }],
+      figures: [{ cs: "Funění ježka", file: "sounds/veterina/jezek.mp3" }]
+    },
+    {
+      heading: "Pláč malých koťat (Na veterině)",
+      parts: [{ text: "Autor: " }, { text: "videog", href: "https://freesound.org/people/videog/sounds/149191/" }, { text: ". Zdroj: Freesound." }],
+      licence: [{ text: "Licence: " }, { text: "CC0", href: "https://creativecommons.org/publicdomain/zero/1.0/" }, { text: " (volné dílo)." }],
+      changes: [{ text: "Úpravy: zkráceno, hlasitost sjednocena s ostatními zvuky a převedeno do formátu MP3." }],
+      figures: [{ cs: "Pláč malých koťat", file: "sounds/veterina/kotata.mp3" }]
+    },
+    {
+      heading: "Štěkání malého psa (Na veterině)",
+      parts: [{ text: "Autor: " }, { text: "Garuda1982", href: "https://freesound.org/people/Garuda1982/sounds/528284/" }, { text: ". Zdroj: Freesound." }],
+      licence: [{ text: "Licence: " }, { text: "CC0", href: "https://creativecommons.org/publicdomain/zero/1.0/" }, { text: " (volné dílo)." }],
+      changes: [{ text: "Úpravy: zkráceno, hlasitost sjednocena s ostatními zvuky a převedeno do formátu MP3." }],
+      figures: [{ cs: "Štěkání malého psa", file: "sounds/veterina/pes.mp3" }]
+    },
+    {
+      heading: "Volání puštíka (Na veterině)",
+      parts: [{ text: "Autor: " }, { text: "Alvaro Ortiz Troncoso (xeno-canto)", href: "https://commons.wikimedia.org/wiki/File:Strix_aluco_-_Tawny_Owl_XC500920.mp3" }, { text: ". Zdroj: Wikimedia Commons." }],
+      licence: [{ text: "Licence: " }, { text: "CC BY-SA 4.0", href: "https://creativecommons.org/licenses/by-sa/4.0/" }, { text: ". Naši upravenou verzi sdílíme pod stejnou licencí." }],
+      changes: [{ text: "Úpravy: zkráceno, hlasitost sjednocena s ostatními zvuky a převedeno do formátu MP3." }],
+      figures: [{ cs: "Volání puštíka", file: "sounds/veterina/sova.mp3" }]
+    },
+    {
+      heading: "Křik mláděte irbise (Na veterině)",
+      parts: [{ text: "Autor: " }, { text: "messo1997", href: "https://freesound.org/people/messo1997/sounds/683661/" }, { text: ". Zdroj: Freesound." }],
+      licence: [{ text: "Licence: " }, { text: "CC0", href: "https://creativecommons.org/publicdomain/zero/1.0/" }, { text: " (volné dílo)." }],
+      changes: [{ text: "Úpravy: zkráceno jen na hlas irbise, hlasitost sjednocena s ostatními zvuky a převedeno do formátu MP3." }],
+      figures: [{ cs: "Křik mláděte irbise", file: "sounds/veterina/irbis.mp3" }]
     }
   ],
 
